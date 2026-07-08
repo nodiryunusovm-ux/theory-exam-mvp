@@ -1,0 +1,114 @@
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+
+const userSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, 'Name is required'],
+      trim: true,
+      minlength: [2, 'Name must be at least 2 characters'],
+      maxlength: [60, 'Name must be at most 60 characters'],
+    },
+    email: {
+      type: String,
+      required: [true, 'Email is required'],
+      unique: true,
+      lowercase: true,
+      trim: true,
+      match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email address'],
+    },
+    password: {
+      type: String,
+      required: [true, 'Password is required'],
+      minlength: [8, 'Password must be at least 8 characters'],
+      select: false, // never returned by default on queries
+    },
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
+    },
+    subscription: {
+      type: String,
+      enum: ['free', 'premium'],
+      default: 'free',
+    },
+    // Referral system
+    referralCode: {
+      type: String,
+      unique: true,
+      sparse: true, // generated on first request, not at registration
+      index: true,
+    },
+    referredBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    referralCount: {
+      type: Number,
+      default: 0, // how many friends completed their first test
+    },
+    referralDaysEarned: {
+      type: Number,
+      default: 0, // total Premium days earned through referrals
+    },
+    // Payment & subscription details
+    subscriptionExpiresAt: {
+      type: Date,
+      default: null, // null = no active subscription
+    },
+    dailyTestCount: {
+      type: Number,
+      default: 0, // resets daily for free users
+    },
+    dailyTestDate: {
+      type: Date,
+      default: null, // date of last test count reset
+    },
+    xp: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    level: {
+      type: Number,
+      default: 1,
+      min: 1,
+    },
+    streak: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+  },
+  {
+    timestamps: true, // adds createdAt, updatedAt
+  }
+);
+
+// Hash password before saving — only runs if password was modified,
+// so updating other fields (e.g. xp) never re-hashes an already-hashed value.
+userSchema.pre('save', async function hashPassword(next) {
+  if (!this.isModified('password')) return next();
+
+  const salt = await bcrypt.genSalt(10);
+  this.password = await bcrypt.hash(this.password, salt);
+  next();
+});
+
+// Instance method to compare a plaintext password against the stored hash.
+userSchema.methods.comparePassword = async function comparePassword(candidatePassword) {
+  return bcrypt.compare(candidatePassword, this.password);
+};
+
+// Strip sensitive/internal fields whenever a user doc is serialized to JSON.
+userSchema.methods.toJSON = function toJSON() {
+  const obj = this.toObject();
+  delete obj.password;
+  delete obj.__v;
+  return obj;
+};
+
+export const User = mongoose.model('User', userSchema);

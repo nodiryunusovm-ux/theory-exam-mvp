@@ -1,0 +1,76 @@
+import { useEffect, useState, useCallback } from 'react';
+import { registerApi, loginApi, getMeApi } from '../features/auth/authApi';
+import { AuthContext } from './AuthContextDefinition';
+
+/**
+ * AuthProvider owns the single source of truth for "who is logged in."
+ *
+ * On mount, it checks localStorage for a persisted token and, if found,
+ * verifies it against GET /api/auth/me to hydrate the user — this is
+ * what makes login persistent across page reloads/browser restarts.
+ *
+ * `isLoading` distinguishes "we don't know yet" from "we know there's
+ * no user" — without this, ProtectedRoute would flash a redirect to
+ * /login on every page refresh before the token check completes.
+ */
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [authError, setAuthError] = useState(null);
+
+  useEffect(() => {
+    const restoreSession = async () => {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        const { user: restoredUser } = await getMeApi();
+        setUser(restoredUser);
+      } catch {
+        // Token expired, invalid, or user deleted — clear it silently.
+        localStorage.removeItem('token');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    restoreSession();
+  }, []);
+
+  const register = useCallback(async (formData) => {
+    setAuthError(null);
+    const { user: newUser, token } = await registerApi(formData);
+    localStorage.setItem('token', token);
+    setUser(newUser);
+    return newUser;
+  }, []);
+
+  const login = useCallback(async (formData) => {
+    setAuthError(null);
+    const { user: loggedInUser, token } = await loginApi(formData);
+    localStorage.setItem('token', token);
+    setUser(loggedInUser);
+    return loggedInUser;
+  }, []);
+
+  const logout = useCallback(() => {
+    localStorage.removeItem('token');
+    setUser(null);
+  }, []);
+
+  const value = {
+    user,
+    isAuthenticated: !!user,
+    isLoading,
+    authError,
+    setAuthError,
+    register,
+    login,
+    logout,
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}

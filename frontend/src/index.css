@@ -1,0 +1,258 @@
+@import "tailwindcss";
+
+/*
+  ============================================================
+  DESIGN SYSTEM v2 — "Road Pro"
+  Dark/Light themes with blue + red accent palette.
+  Professional, serious, exam-focused.
+  ============================================================
+*/
+
+@theme {
+  /* ---- Fonts ---- */
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  /* ---- Brand: Primary Blue ---- */
+  --color-primary-50:  #EFF6FF;
+  --color-primary-100: #DBEAFE;
+  --color-primary-300: #93C5FD;
+  --color-primary-500: #3B82F6;
+  --color-primary-600: #2563EB;
+  --color-primary-700: #1D4ED8;
+  --color-primary-900: #1E3A8A;
+
+  /* ---- Danger Red ---- */
+  --color-danger-50:  #FFF1F2;
+  --color-danger-100: #FFE4E6;
+  --color-danger-300: #FDA4AF;
+  --color-danger-500: #F43F5E;
+  --color-danger-600: #E11D48;
+  --color-danger-700: #BE123C;
+
+  /* ---- Success Green ---- */
+  --color-success-50:  #F0FDF4;
+  --color-success-100: #DCFCE7;
+  --color-success-500: #22C55E;
+  --color-success-600: #16A34A;
+  --color-success-700: #15803D;
+
+  /* ---- Warning ---- */
+  --color-warning-500: #F59E0B;
+  --color-warning-100: #FEF3C7;
+
+  /* ---- Radius ---- */
+  --radius-sm:   0.5rem;
+  --radius-md:   0.75rem;
+  --radius-lg:   1rem;
+  --radius-xl:   1.25rem;
+  --radius-pill: 999px;
+}
+
+/* ============================================================
+   CSS VARIABLES — theme tokens
+   Applied via data-theme attribute on <html>
+   ============================================================ */
+
+:root,
+[data-theme="light"] {
+  --bg:          #F8FAFC;
+  --bg2:         #F1F5F9;
+  --surface:     #FFFFFF;
+  --surface2:    #F8FAFC;
+  --border:      #E2E8F0;
+  --border2:     #CBD5E1;
+  --text:        #0F172A;
+  --text2:       #475569;
+  --text3:       #94A3B8;
+  --nav-bg:      rgba(255,255,255,0.92);
+  --card-shadow: 0 1px 3px rgba(15,23,42,0.08), 0 8px 24px -8px rgba(15,23,42,0.12);
+  --card-shadow-hover: 0 4px 6px rgba(15,23,42,0.07), 0 20px 40px -12px rgba(15,23,42,0.18);
+}
+
+[data-theme="dark"] {
+  --bg:          #0F172A;
+  --bg2:         #0A1120;
+  --surface:     #1E293B;
+  --surface2:    #2D3F55;
+  --border:      #334155;
+  --border2:     #475569;
+  --text:        #F1F5F9;
+  --text2:       #94A3B8;
+  --text3:       #64748B;
+  --nav-bg:      rgba(15,23,42,0.95);
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.4);
+  --card-shadow-hover: 0 4px 6px rgba(0,0,0,0.3), 0 20px 40px -12px rgba(0,0,0,0.5);
+}
+
+/* ============================================================
+   BASE STYLES
+   ============================================================ */
+@layer base {
+  * {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.1s ease;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  :focus-visible {
+    outline: 2px solid #3B82F6;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ============================================================
+   UTILITY CLASSES using CSS variables
+   Use these instead of Tailwind color utilities for theme-aware colors
+   ============================================================ */
+@layer utilities {
+  /* Backgrounds */
+  .bg-theme        { background-color: var(--bg); }
+  .bg-theme2       { background-color: var(--bg2); }
+  .bg-surface      { background-color: var(--surface); }
+  .bg-surface2     { background-color: var(--surface2); }
+
+  /* Text */
+  .text-theme      { color: var(--text); }
+  .text-theme2     { color: var(--text2); }
+  .text-theme3     { color: var(--text3); }
+
+  /* Borders */
+  .border-theme    { border-color: var(--border); }
+  .border-theme2   { border-color: var(--border2); }
+
+  /* Card */
+  .card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--card-shadow);
+  }
+
+  .card-hover {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--card-shadow-hover);
+  }
+
+  /* Nav */
+  .nav-bg {
+    background-color: var(--nav-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* Progress bar */
+  .progress-track {
+    background-color: var(--border);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    background: linear-gradient(90deg, #3B82F6, #2563EB);
+    border-radius: var(--radius-pill);
+    transition: width 0.4s ease;
+  }
+
+  /* Quiz option button states */
+  .option-default {
+    background-color: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--text);
+  }
+  .option-default:hover {
+    border-color: #3B82F6;
+    background-color: rgba(59, 130, 246, 0.06);
+  }
+  .option-selected {
+    border: 2px solid #3B82F6;
+    background-color: rgba(59, 130, 246, 0.1);
+    color: var(--text);
+  }
+  .option-correct {
+    border: 2px solid #22C55E;
+    background-color: rgba(34, 197, 94, 0.1);
+    color: #16A34A;
+  }
+  .option-wrong {
+    border: 2px solid #F43F5E;
+    background-color: rgba(244, 63, 94, 0.1);
+    color: #E11D48;
+  }
+  .option-disabled {
+    border: 2px solid var(--border);
+    background-color: var(--bg2);
+    color: var(--text3);
+  }
+
+  /* Sidebar menu item */
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--text2);
+    transition: all 0.15s ease;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .menu-item:hover {
+    background-color: var(--surface2);
+    color: var(--text);
+  }
+  .menu-item.active {
+    background-color: rgba(59, 130, 246, 0.12);
+    color: #3B82F6;
+    font-weight: 600;
+  }
+
+  /* Dashboard action card */
+  .action-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .action-card:hover {
+    border-color: #3B82F6;
+    background-color: rgba(59, 130, 246, 0.04);
+    transform: translateY(-1px);
+    box-shadow: var(--card-shadow-hover);
+  }
+}
