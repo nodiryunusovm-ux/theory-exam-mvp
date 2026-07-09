@@ -11,7 +11,7 @@ export default function LoginForm() {
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { login } = useAuth();
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = location.state?.from?.pathname || '/dashboard';
@@ -45,6 +45,9 @@ export default function LoginForm() {
       )}
       <Input label={t('auth.email')} name="email" type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={handleChange} error={errors.email} />
       <Input label={t('auth.password')} name="password" type="password" autoComplete="current-password" placeholder="••••••••" value={form.password} onChange={handleChange} error={errors.password} />
+      <Link to="/forgot-password" className="-mt-2 self-end text-xs font-semibold text-primary-500 hover:underline">
+  {lang === 'uz' ? 'Parolni unutdingizmi?' : 'Забыли пароль?'}
+</Link>
       <Button type="submit" variant="primary" size="lg" disabled={isSubmitting} className="mt-2 w-full">
         {isSubmitting ? t('auth.loggingIn') : t('auth.loginTitle')}
       </Button>

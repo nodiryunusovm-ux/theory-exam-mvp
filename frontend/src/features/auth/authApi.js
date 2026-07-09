@@ -20,3 +20,14 @@ export const getMeApi = async () => {
   const { data } = await axiosInstance.get('/auth/me');
   return data.data; // { user }
 };
+export const forgotPasswordApi = async (email) => {
+  const { data } = await axiosInstance.post('/auth/forgot-password', { email });
+  return data.message;
+};
+
+export const resetPasswordApi = async ({ email, token, password, confirmPassword }) => {
+  const { data } = await axiosInstance.post('/auth/reset-password', {
+    email, token, password, confirmPassword,
+  });
+  return data.message;
+};

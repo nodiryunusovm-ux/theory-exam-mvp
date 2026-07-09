@@ -38,4 +38,11 @@ export const env = {
   clickMerchantId: process.env.CLICK_MERCHANT_ID || '',
   clickSecretKey: process.env.CLICK_SECRET_KEY || '',
   premiumPriceUzs: parseInt(process.env.PREMIUM_PRICE_UZS || '62375'),
+
+  // Email (SMTP) — works with Gmail App Password or Resend SMTP
+  smtpHost: process.env.SMTP_HOST || '',
+  smtpPort: parseInt(process.env.SMTP_PORT || '465'),
+  smtpUser: process.env.SMTP_USER || '',
+  smtpPass: process.env.SMTP_PASS || '',
+  smtpFrom: process.env.SMTP_FROM || '',
 };

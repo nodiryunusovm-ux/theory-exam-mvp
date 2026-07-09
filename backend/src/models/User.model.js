@@ -54,6 +54,19 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0, // total Premium days earned through referrals
     },
+    // Password reset — store only a HASH of the token, never the raw
+    // value (same principle as password hashing: a leaked DB should
+    // not let an attacker reset accounts).
+    resetPasswordTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    resetPasswordExpires: {
+      type: Date,
+      default: null,
+      select: false,
+    },
     // Payment & subscription details
     subscriptionExpiresAt: {
       type: Date,
@@ -102,6 +115,7 @@ userSchema.pre('save', async function hashPassword(next) {
 userSchema.methods.comparePassword = async function comparePassword(candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password);
 };
+
 
 // Strip sensitive/internal fields whenever a user doc is serialized to JSON.
 userSchema.methods.toJSON = function toJSON() {

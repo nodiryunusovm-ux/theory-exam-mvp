@@ -16,6 +16,7 @@ import examRoutes from './routes/exam.routes.js';
 import referralRoutes from './routes/referral.routes.js';
 import { notFound } from './middleware/notFound.middleware.js';
 import { errorHandler } from './middleware/error.middleware.js';
+import { apiLimiter } from './middleware/rateLimit.middleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -44,6 +45,8 @@ app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 app.get('/api/health', (req, res) => {
   res.status(200).json({ success: true, message: 'API is healthy' });
 });
+// --- General rate limiting for all API routes (auth routes have their own stricter limiter) ---
+app.use('/api', apiLimiter);
 
 // --- Routes ---
 app.use('/api/auth', authRoutes);

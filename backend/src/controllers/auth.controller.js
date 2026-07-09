@@ -1,4 +1,4 @@
-import { asyncHandler } from '../utils/asyncHandler.js';
+import { registerUser, loginUser, forgotPassword, resetPassword } from '../services/auth.service.js';
 import { registerUser, loginUser } from '../services/auth.service.js';
 
 // @route   POST /api/auth/register
@@ -36,5 +36,45 @@ export const getMe = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     data: { user: req.user },
+  });
+});
+// @route   POST /api/auth/forgot-password
+// @access  Public
+export const forgotPasswordHandler = asyncHandler(async (req, res) => {
+  const { email } = req.body;
+  if (!email) {
+    return res.status(400).json({ success: false, message: 'Email is required' });
+  }
+
+  await forgotPassword(email);
+
+  // Always the same response, regardless of whether the email exists —
+  // prevents attackers from using this endpoint to enumerate accounts.
+  res.status(200).json({
+    success: true,
+    message: "If an account with that email exists, we've sent a password reset link.",
+  });
+});
+
+// @route   POST /api/auth/reset-password
+// @access  Public
+export const resetPasswordHandler = asyncHandler(async (req, res) => {
+  const { email, token, password, confirmPassword } = req.body;
+
+  if (!email || !token || !password) {
+    return res.status(400).json({ success: false, message: 'Email, token, and new password are required' });
+  }
+  if (password !== confirmPassword) {
+    return res.status(400).json({ success: false, message: 'Passwords do not match' });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ success: false, message: 'Password must be at least 8 characters' });
+  }
+
+  await resetPassword(email, token, password);
+
+  res.status(200).json({
+    success: true,
+    message: 'Your password has been reset. You can now log in with your new password.',
   });
 });
