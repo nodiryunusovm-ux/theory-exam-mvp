@@ -3,6 +3,7 @@ import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import { useLang } from '../hooks/useLang';
 import { getBattleQuestionsApi, submitBattleApi } from '../features/battles/battlesApi';
+import { mediaUrl } from '../services/media';
 
 export default function BattleQuizPage() {
   const { battleId } = useParams();
@@ -151,10 +152,10 @@ export default function BattleQuizPage() {
             {getQuestionText(currentQuestion)}
           </h2>
 
-          {currentQuestion.imageUrl && (
+          {currentQuestion.image?.url && (
             <img
-              src={`http://localhost:5000${currentQuestion.imageUrl}`}
-              alt="Question"
+              src={mediaUrl(currentQuestion.image.url)}
+              alt={currentQuestion.image[`alt_${lang}`] || currentQuestion.image.alt_uz || "Question"}
               className="my-5 max-h-56 w-full rounded-xl object-contain"
             />
           )}

@@ -15,7 +15,7 @@ import {
   uploadQuestionVideoApi, setYoutubeVideoApi, deleteQuestionVideoApi,
 } from '../features/admin/questionsApi';
 
-const API_BASE = 'http://localhost:5000';
+import { mediaUrl } from '../services/media';
 
 export default function AdminPage() {
   const { user } = useAuth();
@@ -153,7 +153,7 @@ function TopicsTab({ topics, onRefresh, lang, onManageQuestions }) {
                     <Badge tone="primary">{tp.questionCount} savol</Badge>
                   </div>
                   {tp.thumbnailUrl && (
-                    <img src={`${API_BASE}${tp.thumbnailUrl}`} alt="thumb" className="mt-2 h-16 w-24 rounded-lg object-cover" />
+                    <img src={mediaUrl(tp.thumbnailUrl)} alt="thumb" className="mt-2 h-16 w-24 rounded-lg object-cover" />
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -346,7 +346,7 @@ function QuestionCard({ question: q, number, lang, onEdit, onDelete, onToggle, o
           {/* Question image */}
           {q.image?.url && (
             <div className="mt-3 flex items-start gap-3">
-              <img src={`${API_BASE}${q.image.url}`} alt={q.image.alt_uz || 'Question'} className="h-24 w-32 rounded-lg object-cover border border-theme" />
+              <img src={mediaUrl(q.image.url)} alt={q.image.alt_uz || 'Question'} className="h-24 w-32 rounded-lg object-cover border border-theme" />
               <button onClick={handleImgDelete} className="text-xs text-danger-500 hover:underline">🗑 O'chirish</button>
             </div>
           )}

@@ -6,9 +6,48 @@ import { ApiError } from '../utils/ApiError.js';
 import { getRandomQuestions } from './question.service.js';
 import { calculateLevel } from './test.service.js';
 import { shuffleOptions } from '../utils/shuffleOptions.js';
+import { gradeAnswers, getMapEntry } from '../utils/grading.js';
 
 const XP_WIN = 150;
 const XP_PARTICIPATE = 30;
+
+const POPULATE_PEOPLE = [
+  { path: 'topic', select: 'title title_uz title_ru' },
+  { path: 'creator', select: 'name' },
+  { path: 'opponent', select: 'name' },
+  { path: 'winner', select: 'name' },
+];
+
+const publicResult = (r) =>
+  r
+    ? { score: r.score, correctCount: r.correctCount, timeTotal: r.timeTotal, completedAt: r.completedAt }
+    : null;
+
+/**
+ * What a battle looks like to the client. Never includes the shuffle maps
+ * (they hold the correct option for every question), the populated
+ * questions (they hold `isCorrect`), or per-question answers.
+ */
+export const toPublicBattle = (battle) => {
+  const b = battle?.toObject ? battle.toObject() : battle;
+  return {
+    _id: b._id,
+    inviteCode: b.inviteCode,
+    topic: b.topic,
+    creator: b.creator,
+    opponent: b.opponent,
+    winner: b.winner,
+    status: b.status,
+    xpReward: b.xpReward,
+    questionCount: (b.questions || []).length,
+    creatorResult: publicResult(b.creatorResult),
+    opponentResult: publicResult(b.opponentResult),
+    createdAt: b.createdAt,
+    updatedAt: b.updatedAt,
+  };
+};
+
+const idOf = (ref) => (ref?._id ?? ref)?.toString();
 
 /**
  * Builds a safe question list with shuffled options for one player.
@@ -24,7 +63,7 @@ const buildPlayerQuestions = (questions) => {
       text: q.text,
       text_uz: q.text_uz,
       text_ru: q.text_ru,
-      imageUrl: q.imageUrl || null,
+      image: q.image || null,
       options: shuffledOptions,
     };
   });
@@ -45,17 +84,13 @@ export const createBattle = async (userId, topicId) => {
     questions: questions.map((q) => q._id),
   });
 
-  return battle;
+  return toPublicBattle(await battle.populate(POPULATE_PEOPLE));
 };
 
 export const getBattleByCode = async (inviteCode) => {
-  const battle = await Battle.findOne({ inviteCode })
-    .populate('topic', 'title title_uz title_ru')
-    .populate('creator', 'name')
-    .populate('opponent', 'name')
-    .populate('winner', 'name');
+  const battle = await Battle.findOne({ inviteCode }).populate(POPULATE_PEOPLE);
   if (!battle) throw new ApiError(404, 'Battle not found');
-  return battle;
+  return toPublicBattle(battle);
 };
 
 export const joinBattle = async (userId, inviteCode) => {
@@ -69,12 +104,22 @@ export const joinBattle = async (userId, inviteCode) => {
   // Generate opponent's shuffle map (fresh random order)
   const { safeQuestions, shuffleMap } = buildPlayerQuestions(battle.questions);
 
-  battle.opponent = userId;
-  battle.status = 'active';
-  battle.opponentShuffleMap = shuffleMap;
-  await battle.save();
+  // Atomic, so two people opening the same invite can't both join.
+  const joined = await Battle.findOneAndUpdate(
+    { _id: battle._id, status: 'waiting', opponent: null },
+    {
+      $set: {
+        opponent: userId,
+        status: 'active',
+        opponentShuffleMap: shuffleMap,
+        'opponentResult.startedAt': new Date(),
+      },
+    },
+    { new: true }
+  ).populate(POPULATE_PEOPLE);
+  if (!joined) throw new ApiError(400, 'Battle already started');
 
-  return { battle, questions: safeQuestions };
+  return { battle: toPublicBattle(joined), questions: safeQuestions };
 };
 
 export const getBattleQuestions = async (battleId, userId) => {
@@ -85,50 +130,41 @@ export const getBattleQuestions = async (battleId, userId) => {
   const isOpponent = battle.opponent?.toString() === userId.toString();
   if (!isCreator && !isOpponent) throw new ApiError(403, 'Not a participant');
 
+  const publicBattle = toPublicBattle(await battle.populate(POPULATE_PEOPLE));
+
   // Creator gets their shuffle on first call (generate + save if not yet)
   if (isCreator && (!battle.creatorShuffleMap || battle.creatorShuffleMap.size === 0)) {
     const { safeQuestions, shuffleMap } = buildPlayerQuestions(battle.questions);
-    battle.creatorShuffleMap = shuffleMap;
-    await battle.save();
-    return { battle, questions: safeQuestions };
+    await Battle.updateOne(
+      { _id: battle._id },
+      { $set: { creatorShuffleMap: shuffleMap, 'creatorResult.startedAt': new Date() } }
+    );
+    return { battle: publicBattle, questions: safeQuestions };
   }
 
   // Return already-generated shuffle for this player
   const shuffleMap = isCreator ? battle.creatorShuffleMap : battle.opponentShuffleMap;
+  const strip = (o) => ({ text: o?.text, text_uz: o?.text_uz, text_ru: o?.text_ru });
   const safeQuestions = battle.questions.map((q) => {
-    const qId = q._id.toString();
-    const mapEntry = shuffleMap?.get ? shuffleMap.get(qId) : shuffleMap?.[qId];
+    const options = q.answers || q.options || [];
+    const mapEntry = getMapEntry(shuffleMap, q._id.toString());
+    const base = { _id: q._id, text: q.text, text_uz: q.text_uz, text_ru: q.text_ru, image: q.image || null };
 
-    if (!mapEntry) {
-      // Fallback: no shuffle map entry yet, strip isCorrect only
-      return {
-        _id: q._id,
-        text: q.text, text_uz: q.text_uz, text_ru: q.text_ru,
-        imageUrl: q.imageUrl || null,
-        options: (q.answers || q.options || []).map((o) => ({ text: o.text, text_uz: o.text_uz, text_ru: o.text_ru })),
-      };
-    }
+    if (!mapEntry) return { ...base, options: options.map(strip) };
 
     // Reconstruct shuffled order from map
-    const shuffled = new Array((q.answers || q.options || []).length);
+    const shuffled = new Array(options.length);
     Object.entries(mapEntry.originalToShuffled).forEach(([origIdx, shuffledIdx]) => {
-      const o = (q.answers || q.options || [])[Number(origIdx)];
-      shuffled[shuffledIdx] = { text: o.text, text_uz: o.text_uz, text_ru: o.text_ru };
+      shuffled[shuffledIdx] = strip(options[Number(origIdx)]);
     });
-
-    return {
-      _id: q._id,
-      text: q.text, text_uz: q.text_uz, text_ru: q.text_ru,
-      imageUrl: q.imageUrl || null,
-      options: shuffled.filter(Boolean),
-    };
+    return { ...base, options: shuffled.filter(Boolean) };
   });
 
-  return { battle, questions: safeQuestions };
+  return { battle: publicBattle, questions: safeQuestions };
 };
 
 export const submitBattleAnswers = async (battleId, userId, answers) => {
-  const battle = await Battle.findById(battleId).populate('questions');
+  const battle = await Battle.findById(battleId);
   if (!battle) throw new ApiError(404, 'Battle not found');
   if (battle.status === 'waiting') throw new ApiError(400, 'Battle not started yet');
   if (battle.status === 'completed') throw new ApiError(400, 'Battle already completed');
@@ -137,85 +173,91 @@ export const submitBattleAnswers = async (battleId, userId, answers) => {
   const isOpponent = battle.opponent?.toString() === userId.toString();
   if (!isCreator && !isOpponent) throw new ApiError(403, 'Not a participant');
 
+  const side = isCreator ? 'creatorResult' : 'opponentResult';
+  if (battle[side]?.completedAt) throw new ApiError(400, 'You have already submitted this battle');
+
   // Use this player's shuffle map for grading
   const shuffleMap = isCreator ? battle.creatorShuffleMap : battle.opponentShuffleMap;
 
-  // Fetch full questions for correct answer data
-  const questions = await Question.find({ _id: { $in: battle.questions.map((q) => q._id) } });
+  const questions = await Question.find({ _id: { $in: battle.questions } });
   const questionMap = new Map(questions.map((q) => [q._id.toString(), q]));
 
-  let correctCount = 0;
-  let timeTotal = 0;
-  const gradedAnswers = [];
+  const { graded, correctCount, score } = gradeAnswers({
+    questionIds: battle.questions,
+    questionMap,
+    shuffleMap,
+    answers,
+  });
 
-  for (const answer of answers) {
-    const qId = answer.questionId;
-    const question = questionMap.get(qId);
-    if (!question) continue;
+  const now = new Date();
+  const startedAt = battle[side]?.startedAt;
+  // Tie-breaker time is measured on the server when possible.
+  const timeTotal = startedAt
+    ? now.getTime() - new Date(startedAt).getTime()
+    : graded.reduce((sum, g) => sum + g.timeSpent, 0);
 
-    const mapEntry = shuffleMap?.get ? shuffleMap.get(qId) : shuffleMap?.[qId];
-    let isCorrect;
+  const playerResult = {
+    score,
+    correctCount,
+    timeTotal,
+    answers: graded.map((g) => ({
+      question: g.question._id,
+      selectedOption: g.selectedOption,
+      isCorrect: g.isCorrect,
+      timeSpent: g.timeSpent,
+    })),
+    startedAt: startedAt || null,
+    completedAt: now,
+  };
 
-    if (mapEntry) {
-      isCorrect = answer.selectedOption === mapEntry.correctIndex;
-    } else {
-      isCorrect = (question.answers || question.options || [])[answer.selectedOption]?.isCorrect === true;
-    }
+  // Atomic: a player can submit only once, even with parallel requests.
+  const updated = await Battle.findOneAndUpdate(
+    { _id: battle._id, status: 'active', [`${side}.completedAt`]: null },
+    { $set: { [side]: playerResult } },
+    { new: true }
+  );
+  if (!updated) throw new ApiError(400, 'You have already submitted this battle');
 
-    if (isCorrect) correctCount++;
-    timeTotal += answer.timeSpent || 0;
-    gradedAnswers.push({
-      question: question._id,
-      selectedOption: answer.selectedOption,
-      isCorrect,
-      timeSpent: answer.timeSpent || 0,
-    });
-  }
-
-  const score = gradedAnswers.length > 0
-    ? Math.round((correctCount / gradedAnswers.length) * 100) : 0;
-
-  const playerResult = { score, correctCount, timeTotal, answers: gradedAnswers, completedAt: new Date() };
-
-  if (isCreator) battle.creatorResult = playerResult;
-  else battle.opponentResult = playerResult;
-
-  // Check if both finished
-  const creatorDone = battle.creatorResult?.completedAt != null;
-  const opponentDone = battle.opponentResult?.completedAt != null;
+  const creatorDone = updated.creatorResult?.completedAt != null;
+  const opponentDone = updated.opponentResult?.completedAt != null;
+  let battleStatus = updated.status;
 
   if (creatorDone && opponentDone) {
-    battle.status = 'completed';
-    const cScore = battle.creatorResult.score;
-    const oScore = battle.opponentResult.score;
-    const cTime = battle.creatorResult.timeTotal;
-    const oTime = battle.opponentResult.timeTotal;
+    const cScore = updated.creatorResult.score;
+    const oScore = updated.opponentResult.score;
+    const cTime = updated.creatorResult.timeTotal;
+    const oTime = updated.opponentResult.timeTotal;
 
     let winnerId = null;
-    if (cScore > oScore) winnerId = battle.creator;
-    else if (oScore > cScore) winnerId = battle.opponent;
-    else if (cTime < oTime) winnerId = battle.creator; // tie → faster wins
-    else if (oTime < cTime) winnerId = battle.opponent;
+    if (cScore > oScore) winnerId = updated.creator;
+    else if (oScore > cScore) winnerId = updated.opponent;
+    else if (cTime < oTime) winnerId = updated.creator; // tie → faster wins
+    else if (oTime < cTime) winnerId = updated.opponent;
 
-    battle.winner = winnerId;
-    await battle.save();
-    await awardBattleXP(battle, winnerId);
-  } else {
-    await battle.save();
+    // Only one request can move the battle to "completed" and hand out XP.
+    const finalized = await Battle.findOneAndUpdate(
+      { _id: updated._id, status: 'active' },
+      { $set: { status: 'completed', winner: winnerId } },
+      { new: true }
+    );
+    if (finalized) {
+      await awardBattleXP(finalized, winnerId);
+      battleStatus = 'completed';
+    }
   }
 
   return {
     score,
     correctCount,
-    totalQuestions: gradedAnswers.length,
-    battleStatus: battle.status,
+    totalQuestions: questionMap.size,
+    battleStatus,
     waitingForOpponent: !(creatorDone && opponentDone),
   };
 };
 
 const awardBattleXP = async (battle, winnerId) => {
-  const creatorId = battle.creator.toString();
-  const opponentId = battle.opponent?.toString();
+  const creatorId = idOf(battle.creator);
+  const opponentId = idOf(battle.opponent);
 
   const updateUser = async (uid, xpToAdd) => {
     const user = await User.findById(uid);
@@ -229,20 +271,19 @@ const awardBattleXP = async (battle, winnerId) => {
     await updateUser(creatorId, XP_PARTICIPATE);
     if (opponentId) await updateUser(opponentId, XP_PARTICIPATE);
   } else {
-    const loserId = winnerId.toString() === creatorId ? opponentId : creatorId;
-    await updateUser(winnerId.toString(), XP_WIN);
+    const loserId = idOf(winnerId) === creatorId ? opponentId : creatorId;
+    await updateUser(idOf(winnerId), XP_WIN);
     if (loserId) await updateUser(loserId, XP_PARTICIPATE);
   }
 };
 
 export const getUserBattles = async (userId) => {
-  return Battle.find({ $or: [{ creator: userId }, { opponent: userId }] })
-    .populate('topic', 'title title_uz title_ru')
-    .populate('creator', 'name')
-    .populate('opponent', 'name')
-    .populate('winner', 'name')
+  const battles = await Battle.find({ $or: [{ creator: userId }, { opponent: userId }] })
+    .select('-creatorShuffleMap -opponentShuffleMap')
+    .populate(POPULATE_PEOPLE)
     .sort({ createdAt: -1 })
     .limit(20);
+  return battles.map(toPublicBattle);
 };
 
 export const getLeaderboard = async () => {

@@ -4,6 +4,7 @@ import Button from '../components/ui/Button';
 import Spinner from '../components/ui/Spinner';
 import { useLang } from '../hooks/useLang';
 import { startExamApi, submitExamApi } from '../features/exam/examApi';
+import { mediaUrl } from '../services/media';
 
 export default function ExamPage() {
   const { lang } = useLang();
@@ -223,10 +224,10 @@ export default function ExamPage() {
               {getQuestionText(currentQuestion)}
             </h2>
 
-            {currentQuestion?.imageUrl && (
+            {currentQuestion?.image?.url && (
               <img
-                src={`http://localhost:5000${currentQuestion.imageUrl}`}
-                alt="Question"
+                src={mediaUrl(currentQuestion.image.url)}
+                alt={currentQuestion.image[`alt_${lang}`] || currentQuestion.image.alt_uz || "Question"}
                 className="my-4 max-h-56 w-full rounded-xl object-contain"
               />
             )}

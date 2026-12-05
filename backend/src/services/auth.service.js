@@ -61,6 +61,12 @@ export const loginUser = async ({ email, password }) => {
   if (!isMatch) {
     throw new ApiError(401, 'Invalid email or password');
   }
+
+  const token = generateToken(user._id);
+
+  return { user, token };
+};
+
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 
 /**
@@ -93,7 +99,8 @@ export const forgotPassword = async (email) => {
   user.resetPasswordExpires = new Date(Date.now() + RESET_TOKEN_TTL_MS);
   await user.save();
 
-  const resetUrl = `${env.clientUrl}/reset-password?token=${rawToken}&email=${encodeURIComponent(email)}`;
+  // Use the stored (normalized) address so the reset step looks up the same value.
+  const resetUrl = `${env.clientUrl}/reset-password?token=${rawToken}&email=${encodeURIComponent(user.email)}`;
 
   try {
     await sendPasswordResetEmail({ to: user.email, name: user.name, resetUrl });
@@ -132,8 +139,4 @@ export const resetPassword = async (email, rawToken, newPassword) => {
   user.resetPasswordTokenHash = null;
   user.resetPasswordExpires = null;
   await user.save();
-};
-  const token = generateToken(user._id);
-
-  return { user, token };
 };

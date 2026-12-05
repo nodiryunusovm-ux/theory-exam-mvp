@@ -3,3 +3,6 @@ node_modules/
 *.log
 .DS_Store
 scripts/backups/
+
+# Files uploaded through the admin panel (folders are created at startup)
+uploads/

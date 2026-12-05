@@ -47,25 +47,33 @@ export const paymeCheckout = asyncHandler(async (req, res) => {
 // @route  POST /api/payment/payme/webhook
 // @access Public (called by Payme servers)
 export const paymeWebhook = asyncHandler(async (req, res) => {
-  // Verify Basic Auth from Payme
+  const { method, params, id } = req.body || {};
+
+  // Payme expects JSON-RPC errors with HTTP 200, including auth failures.
   if (!verifyPaymeAuth(req.headers.authorization)) {
-    return res.status(401).json({
-      error: { id: req.body.id, code: -32504, message: 'Insufficient privilege' },
+    return res.json({
+      id,
+      error: { code: -32504, message: 'Insufficient privilege', data: null },
     });
   }
-
-  const { method, params, id } = req.body;
 
   try {
     const result = await handlePaymeMethod(method, params);
     res.json({ id, result });
   } catch (err) {
+    // Our own Payme errors carry a negative JSON-RPC code; anything else
+    // (e.g. a database error) is reported as a generic internal error.
+    const isPaymeError = typeof err?.code === 'number' && err.code < 0;
+    if (!isPaymeError) {
+      // eslint-disable-next-line no-console
+      console.error('Payme webhook error:', err);
+    }
     res.json({
       id,
       error: {
-        code: err.code || -32400,
-        message: err.message || 'Internal error',
-        data: null,
+        code: isPaymeError ? err.code : -32400,
+        message: isPaymeError ? err.message : 'Internal error',
+        data: isPaymeError ? err.data ?? null : null,
       },
     });
   }
@@ -86,6 +94,13 @@ export const clickWebhook = asyncHandler(async (req, res) => {
     const result = await handleClickWebhook(req.body);
     res.json(result);
   } catch (err) {
-    res.json({ error: -1, error_note: err.message || 'Internal error' });
+    // eslint-disable-next-line no-console
+    console.error('Click webhook error:', err);
+    res.json({
+      click_trans_id: req.body?.click_trans_id,
+      merchant_trans_id: req.body?.merchant_trans_id,
+      error: -7,
+      error_note: 'Failed to update user',
+    });
   }
 });

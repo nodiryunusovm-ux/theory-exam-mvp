@@ -2,6 +2,7 @@ import fs from 'fs';
 import { Question } from '../models/Question.model.js';
 import { Topic } from '../models/Topic.model.js';
 import { ApiError } from '../utils/ApiError.js';
+import { uploadPathFromUrl } from '../config/multer.js';
 import { extractYoutubeId, buildEmbedUrl, buildThumbnailUrl } from '../utils/youtube.js';
 
 // ─── Count sync ─────────────────────────────────────────────────────────────
@@ -145,12 +146,12 @@ export const deleteQuestion = async (id) => {
 
   // Clean up uploaded files
   if (question.image?.url && question.image.url.startsWith('/uploads/')) {
-    const p = question.image.url.slice(1); // remove leading /
-    if (fs.existsSync(p)) fs.unlinkSync(p);
+    const p = uploadPathFromUrl(question.image.url);
+    if (p && fs.existsSync(p)) fs.unlinkSync(p);
   }
   if (question.video?.videoType === 'upload' && question.video?.url?.startsWith('/uploads/')) {
-    const p = question.video.url.slice(1);
-    if (fs.existsSync(p)) fs.unlinkSync(p);
+    const p = uploadPathFromUrl(question.video.url);
+    if (p && fs.existsSync(p)) fs.unlinkSync(p);
   }
 
   const topicId = question.topic;
@@ -169,8 +170,8 @@ export const attachQuestionImage = async (questionId, file, altData = {}) => {
 
   // Delete old image if replacing
   if (question.image?.url?.startsWith('/uploads/')) {
-    const oldPath = question.image.url.slice(1);
-    if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+    const oldPath = uploadPathFromUrl(question.image.url);
+    if (oldPath && fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
   }
 
   question.image = {
@@ -189,8 +190,8 @@ export const removeQuestionImage = async (questionId) => {
   if (!question) throw new ApiError(404, 'Question not found');
 
   if (question.image?.url?.startsWith('/uploads/')) {
-    const p = question.image.url.slice(1);
-    if (fs.existsSync(p)) fs.unlinkSync(p);
+    const p = uploadPathFromUrl(question.image.url);
+    if (p && fs.existsSync(p)) fs.unlinkSync(p);
   }
 
   question.image = { url: null, publicId: null, alt: '', alt_uz: '', alt_ru: '' };
@@ -207,8 +208,8 @@ export const attachQuestionVideo = async (questionId, file, videoData = {}) => {
 
   // Delete old uploaded video if replacing
   if (question.video?.videoType === 'upload' && question.video?.url?.startsWith('/uploads/')) {
-    const oldPath = question.video.url.slice(1);
-    if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+    const oldPath = uploadPathFromUrl(question.video.url);
+    if (oldPath && fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
   }
 
   question.video = {
@@ -235,8 +236,8 @@ export const attachYoutubeVideo = async (questionId, youtubeUrl, videoData = {})
 
   // Delete local video file if replacing with YouTube
   if (question.video?.videoType === 'upload' && question.video?.url?.startsWith('/uploads/')) {
-    const oldPath = question.video.url.slice(1);
-    if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+    const oldPath = uploadPathFromUrl(question.video.url);
+    if (oldPath && fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
   }
 
   question.video = {
@@ -259,8 +260,8 @@ export const removeQuestionVideo = async (questionId) => {
   if (!question) throw new ApiError(404, 'Question not found');
 
   if (question.video?.videoType === 'upload' && question.video?.url?.startsWith('/uploads/')) {
-    const p = question.video.url.slice(1);
-    if (fs.existsSync(p)) fs.unlinkSync(p);
+    const p = uploadPathFromUrl(question.video.url);
+    if (p && fs.existsSync(p)) fs.unlinkSync(p);
   }
 
   question.video = { videoType: null, url: null, youtubeId: null, thumbnail: null };

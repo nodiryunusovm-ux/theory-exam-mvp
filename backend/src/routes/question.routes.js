@@ -4,15 +4,16 @@ import {
   uploadImage, deleteImage, uploadVideo, setYoutubeVideo, deleteVideo,
 } from '../controllers/question.controller.js';
 import { protect } from '../middleware/auth.middleware.js';
-import { optionalAuth } from '../middleware/optionalAuth.middleware.js';
 import { adminOnly } from '../middleware/admin.middleware.js';
 import { uploadQuestionImage, uploadQuestionVideo } from '../config/multer.js';
 
 const router = Router();
 
-// Read — logged in users (admin sees unpublished)
-router.get('/', optionalAuth, listQuestions);
-router.get('/:id', protect, getQuestion);
+// Read — admin only. These return full questions including the correct
+// answers and premium content; learners get questions through tests,
+// exams and battles, which strip `isCorrect`.
+router.get('/', protect, adminOnly, listQuestions);
+router.get('/:id', protect, adminOnly, getQuestion);
 
 // Admin — CRUD
 router.post('/', protect, adminOnly, createQuestion);

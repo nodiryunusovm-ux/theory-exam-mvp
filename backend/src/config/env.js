@@ -19,6 +19,14 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+function parseTrustProxy(value, nodeEnv) {
+  if (value === undefined || value === '') return nodeEnv === 'production' ? 1 : false;
+  if (value === 'false' || value === '0') return false;
+  if (value === 'true') return true;
+  const n = Number(value);
+  return Number.isInteger(n) ? n : value; // e.g. "loopback" or an IP list
+}
+
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: process.env.PORT || 5000,
@@ -26,6 +34,10 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+
+  // Number of proxy hops to trust for the client IP (0/false = none).
+  // Defaults to 1 in production, which fits most hosting platforms.
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY, process.env.NODE_ENV),
 
   // Payme
   paymeId: process.env.PAYME_ID || '',

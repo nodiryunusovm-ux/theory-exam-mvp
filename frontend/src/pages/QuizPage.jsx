@@ -4,7 +4,7 @@ import Button from '../components/ui/Button';
 import { submitTestApi } from '../features/quiz/quizApi';
 import { useLang } from '../hooks/useLang';
 
-const API_BASE = 'http://localhost:5000';
+import { mediaUrl } from '../services/media';
 
 export default function QuizPage() {
   const { attemptId } = useParams();
@@ -150,7 +150,7 @@ export default function QuizPage() {
           {currentQuestion.image?.url && (
             <div className="mb-5 overflow-hidden rounded-xl border border-theme bg-surface">
               <img
-                src={`${API_BASE}${currentQuestion.image.url}`}
+                src={mediaUrl(currentQuestion.image.url)}
                 alt={currentQuestion.image[`alt_${lang}`] || currentQuestion.image.alt_uz || 'Question image'}
                 className="w-full max-h-56 object-contain"
               />
@@ -259,7 +259,7 @@ export default function QuizPage() {
                       />
                     </div>
                   ) : (
-                    <video controls className="w-full rounded-xl" src={`${API_BASE}${currentQuestion.video.url}`} preload="metadata" />
+                    <video controls className="w-full rounded-xl" src={mediaUrl(currentQuestion.video.url)} preload="metadata" />
                   )}
                 </div>
               )}

@@ -1,20 +1,40 @@
+import fs from 'fs';
 import multer from 'multer';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { v4 as uuidv4 } from 'uuid';
 import { ApiError } from '../utils/ApiError.js';
 
-const UPLOADS_DIR = 'uploads';
+// Absolute path (backend/uploads) — the same folder app.js serves at
+// /uploads, no matter which directory the server is started from.
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+export const UPLOADS_DIR = path.join(__dirname, '..', '..', 'uploads');
 
 // ─── Storage engines ────────────────────────────────────────────────────────
 
-const makeStorage = (subdir) =>
-  multer.diskStorage({
-    destination: (req, file, cb) => cb(null, `${UPLOADS_DIR}/${subdir}`),
+const makeStorage = (subdir) => {
+  const dir = path.join(UPLOADS_DIR, subdir);
+  // multer doesn't create missing folders, and a fresh clone has none.
+  fs.mkdirSync(dir, { recursive: true });
+  return multer.diskStorage({
+    destination: (req, file, cb) => cb(null, dir),
     filename: (req, file, cb) => {
       const ext = path.extname(file.originalname).toLowerCase();
       cb(null, `${uuidv4()}${ext}`);
     },
   });
+};
+
+/**
+ * Turns a stored public URL like "/uploads/questions/images/x.jpg" into
+ * its absolute path on disk, or null if it isn't one of our uploads.
+ * Guards against "../" so a crafted value can't point outside UPLOADS_DIR.
+ */
+export const uploadPathFromUrl = (url) => {
+  if (typeof url !== 'string' || !url.startsWith('/uploads/')) return null;
+  const abs = path.resolve(UPLOADS_DIR, url.slice('/uploads/'.length));
+  return abs.startsWith(UPLOADS_DIR + path.sep) ? abs : null;
+};
 
 // ─── File type filters ───────────────────────────────────────────────────────
 

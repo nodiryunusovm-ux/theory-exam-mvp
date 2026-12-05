@@ -15,6 +15,9 @@ const playerResultSchema = new mongoose.Schema(
         _id: false,
       },
     ],
+    // When this player received their questions — used to measure their
+    // time on the server instead of trusting client-reported timings.
+    startedAt: { type: Date, default: null },
     completedAt: { type: Date, default: null },
   },
   { _id: false }

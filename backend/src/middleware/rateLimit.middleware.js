@@ -43,6 +43,8 @@ export const apiLimiter = rateLimit({
   max: 300,
   standardHeaders: true,
   legacyHeaders: false,
+  // Payment providers' servers must never be throttled.
+  skip: (req) => /^\/payment\/(payme|click)\/webhook\/?$/.test(req.path),
   message: {
     success: false,
     message: 'Too many requests. Please slow down.',

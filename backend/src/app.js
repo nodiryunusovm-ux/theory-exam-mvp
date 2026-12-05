@@ -23,6 +23,13 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
+// Behind a hosting proxy (Render, Railway, Nginx…) every request comes from
+// the proxy's IP unless Express trusts X-Forwarded-For. Without this, the
+// rate limiters below would count ALL users as one client.
+if (env.trustProxy) {
+  app.set('trust proxy', env.trustProxy);
+}
+
 // --- Core middleware ---
 app.use(
   cors({

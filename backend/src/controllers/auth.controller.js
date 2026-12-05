@@ -1,5 +1,5 @@
+import { asyncHandler } from '../utils/asyncHandler.js';
 import { registerUser, loginUser, forgotPassword, resetPassword } from '../services/auth.service.js';
-import { registerUser, loginUser } from '../services/auth.service.js';
 
 // @route   POST /api/auth/register
 // @access  Public

@@ -5,7 +5,7 @@ import Button from '../components/ui/Button';
 import { useLang } from '../hooks/useLang';
 import { useAuth } from '../hooks/useAuth';
 
-const API_BASE = 'http://localhost:5000';
+import { mediaUrl } from '../services/media';
 
 export default function ExamResultsPage() {
   const location = useLocation();
@@ -168,8 +168,12 @@ function WrongCard({ question, number, lang }) {
         <div className="flex-1 min-w-0">
           <p className="font-medium text-ink">{text}</p>
 
-          {question.imageUrl && (
-            <img src={`${API_BASE}${question.imageUrl}`} alt="Q" className="mt-3 max-h-40 w-full rounded-lg object-contain" />
+          {question.image?.url && (
+            <img
+              src={mediaUrl(question.image.url)}
+              alt={question.image[`alt_${lang}`] || question.image.alt_uz || 'Q'}
+              className="mt-3 max-h-40 w-full rounded-lg object-contain"
+            />
           )}
 
           <div className="mt-3 flex flex-col gap-1.5">
@@ -198,12 +202,24 @@ function WrongCard({ question, number, lang }) {
             </div>
           )}
 
-          {question.explanationVideoUrl && (
+          {question.video?.url && (
             <div className="mt-3">
               <p className="mb-2 text-xs font-bold uppercase tracking-widest text-ink/40">
                 {lang === 'uz' ? "Video tushuntirish" : "Видеообъяснение"}
               </p>
-              <video controls className="w-full rounded-xl" src={`${API_BASE}${question.explanationVideoUrl}`} preload="metadata" />
+              {question.video.videoType === 'youtube' ? (
+                <div className="overflow-hidden rounded-xl" style={{ aspectRatio: '16/9' }}>
+                  <iframe
+                    src={question.video.url}
+                    className="h-full w-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    title={question.video[`title_${lang}`] || question.video.title_uz || 'Video explanation'}
+                  />
+                </div>
+              ) : (
+                <video controls className="w-full rounded-xl" src={mediaUrl(question.video.url)} preload="metadata" />
+              )}
             </div>
           )}
         </div>

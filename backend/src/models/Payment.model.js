@@ -52,8 +52,26 @@ const paymentSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    cancelledAt: {
+      type: Date,
+      default: null,
+    },
+    // Provider's cancel reason code (Payme sends a number)
+    cancelReason: {
+      type: Number,
+      default: null,
+    },
+    // Click needs an integer "merchant_prepare_id" from us at the Prepare
+    // step and sends it back on Complete.
+    clickPrepareId: {
+      type: Number,
+      default: undefined,
+    },
   },
   { timestamps: true }
 );
+
+paymentSchema.index({ clickPrepareId: 1 }, { unique: true, sparse: true });
+paymentSchema.index({ provider: 1, createdAt: 1 });
 
 export const Payment = mongoose.model('Payment', paymentSchema);

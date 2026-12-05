@@ -115,17 +115,15 @@ const questionSchema = new mongoose.Schema(
 
     isPublished: { type: Boolean, default: true, index: true },
   },
-  {
-    timestamps: true,
-    // Compound indexes for common query patterns
-    indexes: [
-      { topic: 1, isPublished: 1 },
-      { category: 1, difficulty: 1 },
-      { isPremium: 1, isPublished: 1 },
-      { tags: 1 },
-    ],
-  }
+  { timestamps: true }
 );
+
+// Compound indexes for common query patterns. (Mongoose has no `indexes`
+// schema option — they must be declared with schema.index() to be created.)
+questionSchema.index({ topic: 1, isPublished: 1 });
+questionSchema.index({ category: 1, difficulty: 1 });
+questionSchema.index({ isPremium: 1, isPublished: 1 });
+questionSchema.index({ tags: 1 });
 
 // Text search index for admin search
 questionSchema.index(

@@ -41,9 +41,13 @@ export const errorHandler = (err, req, res, next) => {
     console.error(err.stack);
   }
 
+  // Only our own string codes (ApiError) — not Mongo's numeric ones like 11000.
+  const code = err.isOperational && typeof err.code === 'string' ? err.code : undefined;
+
   res.status(statusCode).json({
     success: false,
     message,
+    ...(code && { code }),
     ...(errors.length > 0 && { errors }),
     ...(env.nodeEnv === 'development' && statusCode === 500 && { stack: err.stack }),
   });

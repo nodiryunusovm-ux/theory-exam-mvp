@@ -3,6 +3,7 @@ import { env } from '../config/env.js';
 import { User } from '../models/User.model.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { downgradeIfExpired } from '../utils/subscription.js';
 
 /**
  * Protects routes by requiring a valid JWT in the Authorization header
@@ -32,6 +33,9 @@ export const protect = asyncHandler(async (req, res, next) => {
   if (!user) {
     throw new ApiError(401, 'Not authorized — user no longer exists');
   }
+
+  // Expired Premium → free, so every route (and /auth/me) sees the real plan.
+  await downgradeIfExpired(user);
 
   req.user = user;
   next();

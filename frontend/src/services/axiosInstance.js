@@ -26,7 +26,9 @@ axiosInstance.interceptors.response.use(
     const message =
       error.response?.data?.message || error.message || 'Something went wrong. Please try again.';
     const fieldErrors = error.response?.data?.errors || [];
-    return Promise.reject({ message, fieldErrors, status: error.response?.status });
+    // Machine-readable reason from the API (e.g. 'DAILY_LIMIT'), for translated messages.
+    const code = error.response?.data?.code;
+    return Promise.reject({ message, fieldErrors, status: error.response?.status, code });
   }
 );
 

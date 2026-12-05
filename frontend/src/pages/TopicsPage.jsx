@@ -6,7 +6,7 @@ import Badge from '../components/ui/Badge';
 import { getTopicsApi } from '../features/topics/topicsApi';
 import { useLang } from '../hooks/useLang';
 
-const API_BASE = 'http://localhost:5000';
+import { mediaUrl } from '../services/media';
 
 export default function TopicsPage() {
   const { t, lang } = useLang();
@@ -50,7 +50,7 @@ export default function TopicsPage() {
                   {/* Thumbnail */}
                   <div className="relative h-40 overflow-hidden bg-theme2">
                     {topic.thumbnailUrl ? (
-                      <img src={`${API_BASE}${topic.thumbnailUrl}`} alt={title}
+                      <img src={mediaUrl(topic.thumbnailUrl)} alt={title}
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
                     ) : (
                       <div className="flex h-full items-center justify-center">

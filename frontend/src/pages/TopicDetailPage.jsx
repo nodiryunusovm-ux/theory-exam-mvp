@@ -8,7 +8,7 @@ import { getTopicApi } from '../features/topics/topicsApi';
 import { startTestApi } from '../features/quiz/quizApi';
 import { useLang } from '../hooks/useLang';
 
-const API_BASE = 'http://localhost:5000';
+import { mediaUrl } from '../services/media';
 
 export default function TopicDetailPage() {
   const { id } = useParams();
@@ -18,6 +18,7 @@ export default function TopicDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isStarting, setIsStarting] = useState(false);
   const [error, setError] = useState('');
+  const [limitReached, setLimitReached] = useState(false);
 
   useEffect(() => {
     getTopicApi(id).then(setTopic).catch((e) => setError(e.message)).finally(() => setIsLoading(false));
@@ -28,7 +29,17 @@ export default function TopicDetailPage() {
     try {
       const { attemptId, questions, topicTitle } = await startTestApi(id);
       navigate(`/quiz/${attemptId}`, { state: { questions, topicTitle, topicId: id } });
-    } catch (e) { setError(e.message); setIsStarting(false); }
+    } catch (e) {
+      if (e.code === 'DAILY_LIMIT') {
+        setLimitReached(true);
+        setError(lang === 'uz'
+          ? "Bepul tarifda kuniga 3 ta test. Cheksiz testlar uchun Premium'ga o'ting."
+          : 'В бесплатном тарифе 3 теста в день. Для безлимитных тестов перейдите на Премиум.');
+      } else {
+        setError(e.message);
+      }
+      setIsStarting(false);
+    }
   };
 
   if (isLoading) return (
@@ -51,7 +62,17 @@ export default function TopicDetailPage() {
           </button>
 
           {error && (
-            <div className="mb-4 rounded-xl border border-danger-300 bg-danger-500/5 px-4 py-3 text-sm text-danger-600">{error}</div>
+            <div className="mb-4 rounded-xl border border-danger-300 bg-danger-500/5 px-4 py-3 text-sm text-danger-600">
+              {error}
+              {limitReached && (
+                <button
+                  onClick={() => navigate('/pricing')}
+                  className="ml-2 font-semibold underline hover:no-underline"
+                >
+                  {lang === 'uz' ? 'Tariflarni ko‘rish' : 'Посмотреть тарифы'}
+                </button>
+              )}
+            </div>
           )}
 
           <div className="grid gap-6 lg:grid-cols-3">
@@ -60,7 +81,7 @@ export default function TopicDetailPage() {
               {/* Thumbnail */}
               {topic?.thumbnailUrl ? (
                 <div className="overflow-hidden rounded-xl border border-theme" style={{ boxShadow: 'var(--card-shadow)' }}>
-                  <img src={`${API_BASE}${topic.thumbnailUrl}`} alt={title} className="w-full max-h-64 object-cover" />
+                  <img src={mediaUrl(topic.thumbnailUrl)} alt={title} className="w-full max-h-64 object-cover" />
                 </div>
               ) : (
                 <div className="flex h-48 items-center justify-center rounded-xl border-2 border-dashed border-theme bg-surface">

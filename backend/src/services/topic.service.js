@@ -2,6 +2,7 @@ import fs from 'fs';
 import { Topic } from '../models/Topic.model.js';
 import { Question } from '../models/Question.model.js';
 import { ApiError } from '../utils/ApiError.js';
+import { uploadPathFromUrl } from '../config/multer.js';
 
 export const getAllTopics = async (publishedOnly = true) => {
   const filter = publishedOnly ? { isPublished: true } : {};
@@ -36,20 +37,20 @@ export const deleteTopic = async (id) => {
 
   // Remove thumbnail
   if (topic.thumbnailFilename) {
-    const p = `uploads/images/${topic.thumbnailFilename}`;
-    if (fs.existsSync(p)) fs.unlinkSync(p);
+    const p = uploadPathFromUrl(`/uploads/images/${topic.thumbnailFilename}`);
+    if (p && fs.existsSync(p)) fs.unlinkSync(p);
   }
 
   // Cascade: delete questions and their media
   const questions = await Question.find({ topic: id });
   for (const q of questions) {
     if (q.image?.url?.startsWith('/uploads/')) {
-      const p = q.image.url.slice(1);
-      if (fs.existsSync(p)) fs.unlinkSync(p);
+      const p = uploadPathFromUrl(q.image.url);
+      if (p && fs.existsSync(p)) fs.unlinkSync(p);
     }
     if (q.video?.videoType === 'upload' && q.video?.url?.startsWith('/uploads/')) {
-      const p = q.video.url.slice(1);
-      if (fs.existsSync(p)) fs.unlinkSync(p);
+      const p = uploadPathFromUrl(q.video.url);
+      if (p && fs.existsSync(p)) fs.unlinkSync(p);
     }
   }
   await Question.deleteMany({ topic: id });
@@ -63,8 +64,8 @@ export const attachTopicThumbnail = async (topicId, file) => {
     throw new ApiError(404, 'Topic not found');
   }
   if (topic.thumbnailFilename) {
-    const oldPath = `uploads/images/${topic.thumbnailFilename}`;
-    if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+    const oldPath = uploadPathFromUrl(`/uploads/images/${topic.thumbnailFilename}`);
+    if (oldPath && fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
   }
   topic.thumbnailUrl = `/uploads/images/${file.filename}`;
   topic.thumbnailFilename = file.filename;

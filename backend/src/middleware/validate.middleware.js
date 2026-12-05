@@ -14,7 +14,10 @@ export const validateRequest = (req, res, next) => {
       field: err.path,
       message: err.msg,
     }));
-    return next(new ApiError(400, 'Validation failed', formatted));
+    // With a single error, surface it as the top-level message too, so
+    // screens that only show `message` still tell the user what's wrong.
+    const message = formatted.length === 1 ? formatted[0].message : 'Validation failed';
+    return next(new ApiError(400, message, formatted));
   }
 
   next();

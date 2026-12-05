@@ -3,7 +3,7 @@ import Navbar from '../components/layout/Navbar';
 import Button from '../components/ui/Button';
 import { useLang } from '../hooks/useLang';
 
-const API_BASE = 'http://localhost:5000';
+import { mediaUrl } from '../services/media';
 
 export default function QuizResultsPage() {
   const location = useLocation();
@@ -100,7 +100,7 @@ function WrongCard({ question: q, number, lang }) {
           {/* Question image */}
           {q.image?.url && (
             <img
-              src={`${API_BASE}${q.image.url}`}
+              src={mediaUrl(q.image.url)}
               alt={q.image[`alt_${lang}`] || q.image.alt_uz || 'Question'}
               className="mt-3 max-h-48 w-full rounded-xl object-contain border border-theme"
             />
@@ -161,7 +161,7 @@ function WrongCard({ question: q, number, lang }) {
                 </div>
               ) : (
                 <video controls className="w-full rounded-xl"
-                  src={`${API_BASE}${q.video.url}`} preload="metadata" />
+                  src={mediaUrl(q.video.url)} preload="metadata" />
               )}
             </div>
           )}
