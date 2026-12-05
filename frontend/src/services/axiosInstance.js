@@ -1,7 +1,8 @@
 import axios from 'axios';
 
-// Vite exposes env vars prefixed with VITE_ on import.meta.env
-const baseURL = import.meta.env.VITE_API_URL || '/api';
+import { API_BASE_URL } from '../config/api';
+
+const baseURL = API_BASE_URL;
 
 const axiosInstance = axios.create({
   baseURL,

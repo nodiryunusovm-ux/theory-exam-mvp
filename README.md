@@ -113,10 +113,11 @@ npm run dev
 
 The app runs on **http://localhost:5173**.
 
-`VITE_API_URL` points the app at the API (e.g. `https://api.example.com/api`).
-Uploaded images and videos are loaded from the same host. If you leave it
-unset, the app uses same-origin `/api` and `/uploads`, which the Vite dev
-server proxies to `localhost:5000`.
+In development the app always calls same-origin `/api` and `/uploads`, and
+the Vite dev server forwards them to the backend that `VITE_API_URL` points
+to (default `http://localhost:5000/api`). In a production build the app calls
+`VITE_API_URL` directly (e.g. `https://api.example.com/api`), and uploaded
+images and videos are loaded from the same host.
 
 ### 3. Make yourself an admin
 
