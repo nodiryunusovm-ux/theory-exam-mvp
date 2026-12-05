@@ -4,6 +4,13 @@ cd /d "%~dp0"
 title RoadReady - setup
 if not exist "logs\" mkdir logs
 
+rem Keep npm's cache and temporary files next to the project, on the same
+rem drive, instead of the user profile on C:.
+set "npm_config_cache=%~dp0.npm-cache"
+if not exist "%~dp0.tmp\" mkdir "%~dp0.tmp"
+set "TEMP=%~dp0.tmp"
+set "TMP=%~dp0.tmp"
+
 echo.
 echo  ==========================================
 echo    RoadReady - local start
@@ -23,6 +30,15 @@ if errorlevel 1 (
 )
 for /f "delims=" %%v in ('node -v') do echo [ok] Node.js %%v
 
+rem --- Free disk space: packages + MongoDB need about 2 GB on first start ---
+powershell -NoProfile -Command "$d = Get-PSDrive -Name '%~d0'.TrimEnd(':'); $gb = [math]::Round($d.Free/1GB,1); Write-Host ('[..] Free space on drive %~d0 ' + $gb + ' GB'); if ($d.Free -lt 2GB) { exit 1 }"
+if errorlevel 1 (
+  echo [!] Less than 2 GB free on drive %~d0 - installation will fail.
+  echo     Free up space or move this folder to another drive, then run again.
+  pause
+  exit /b 1
+)
+
 rem --- 2. Settings files ---------------------------------------------------
 if not exist "backend\.env" (
   copy "backend\.env.example" "backend\.env" >nul
@@ -40,8 +56,7 @@ if not exist "backend\node_modules\.package-lock.json" (
   echo.
   echo [..] Installing backend packages, a few minutes. Log: logs\backend-install.log
   pushd backend
-  call npm install > "..\logs\backend-install.log" 2>&1
-  if errorlevel 1 (
+  call npm install > "..\logs\backend-install.log" 2>&1 || (
     popd
     echo [!] Backend install failed. See logs\backend-install.log
     pause
@@ -54,8 +69,7 @@ if not exist "frontend\node_modules\.package-lock.json" (
   echo.
   echo [..] Installing frontend packages, a few minutes. Log: logs\frontend-install.log
   pushd frontend
-  call npm install > "..\logs\frontend-install.log" 2>&1
-  if errorlevel 1 (
+  call npm install > "..\logs\frontend-install.log" 2>&1 || (
     popd
     echo [!] Frontend install failed. See logs\frontend-install.log
     pause

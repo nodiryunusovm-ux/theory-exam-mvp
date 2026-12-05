@@ -7,3 +7,7 @@ dist-ssr/
 
 # start-windows.bat logs
 logs/
+
+# npm cache and temp files used by start-windows.bat
+.npm-cache/
+.tmp/
