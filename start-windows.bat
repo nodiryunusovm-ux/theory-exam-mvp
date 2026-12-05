@@ -1,21 +1,21 @@
 @echo off
-chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
-title RoadReady - запуск
+title RoadReady - setup
+if not exist "logs\" mkdir logs
 
 echo.
 echo  ==========================================
-echo    RoadReady - локальный запуск
+echo    RoadReady - local start
 echo  ==========================================
 echo.
 
-rem --- 1. Node.js --------------------------------------------------------
+rem --- 1. Node.js -----------------------------------------------------------
 where node >nul 2>nul
 if errorlevel 1 (
-  echo [!] Node.js не найден.
-  echo     Установите версию LTS с https://nodejs.org ^(страница сейчас откроется^),
-  echo     затем закройте это окно и снова запустите start-windows.bat.
+  echo [!] Node.js was not found.
+  echo     Install the LTS version from https://nodejs.org - the page opens now -
+  echo     then close this window and run start-windows.bat again.
   start "" https://nodejs.org/
   echo.
   pause
@@ -23,64 +23,70 @@ if errorlevel 1 (
 )
 for /f "delims=" %%v in ('node -v') do echo [ok] Node.js %%v
 
-rem --- 2. Файлы настроек -------------------------------------------------
+rem --- 2. Settings files ---------------------------------------------------
 if not exist "backend\.env" (
   copy "backend\.env.example" "backend\.env" >nul
-  echo [ok] Создан backend\.env
+  echo [ok] Created backend\.env
 )
 if not exist "frontend\.env" (
   copy "frontend\.env.example" "frontend\.env" >nul
-  echo [ok] Создан frontend\.env
+  echo [ok] Created frontend\.env
 )
 
-rem --- 3. Зависимости (только при первом запуске) ------------------------
-if not exist "backend\node_modules\" (
+rem --- 3. Dependencies -------------------------------------------------------
+rem npm writes node_modules\.package-lock.json only after a complete install,
+rem so an interrupted install is detected and repeated.
+if not exist "backend\node_modules\.package-lock.json" (
   echo.
-  echo [..] Устанавливаю зависимости бэкенда - это несколько минут...
+  echo [..] Installing backend packages, a few minutes. Log: logs\backend-install.log
   pushd backend
-  call npm install
+  call npm install > "..\logs\backend-install.log" 2>&1
   if errorlevel 1 (
     popd
-    echo [!] npm install в backend завершился с ошибкой. Пришлите текст ошибки выше.
+    echo [!] Backend install failed. See logs\backend-install.log
     pause
     exit /b 1
   )
   popd
+  echo [ok] Backend packages installed
 )
-if not exist "frontend\node_modules\" (
+if not exist "frontend\node_modules\.package-lock.json" (
   echo.
-  echo [..] Устанавливаю зависимости фронтенда - это несколько минут...
+  echo [..] Installing frontend packages, a few minutes. Log: logs\frontend-install.log
   pushd frontend
-  call npm install
+  call npm install > "..\logs\frontend-install.log" 2>&1
   if errorlevel 1 (
     popd
-    echo [!] npm install в frontend завершился с ошибкой. Пришлите текст ошибки выше.
+    echo [!] Frontend install failed. See logs\frontend-install.log
     pause
     exit /b 1
   )
   popd
+  echo [ok] Frontend packages installed
 )
 
-rem --- 4. Запуск -----------------------------------------------------------
+rem --- 4. Start ----------------------------------------------------------------
 echo.
-echo [..] Запускаю API ^(окно "RoadReady API"^) и сайт ^(окно "RoadReady Web"^)...
-start "RoadReady API" cmd /k "cd /d "%~dp0backend" && npm run dev:local"
-start "RoadReady Web" cmd /k "cd /d "%~dp0frontend" && npm run dev"
+echo [..] Starting API (window "RoadReady API", log logs\api.log)
+start "RoadReady API" cmd /k "cd /d "%~dp0backend" && echo RoadReady API - do not close this window. Log: logs\api.log && npm run dev:local > ..\logs\api.log 2>&1"
+echo [..] Starting site (window "RoadReady Web", log logs\web.log)
+start "RoadReady Web" cmd /k "cd /d "%~dp0frontend" && echo RoadReady Web - do not close this window. Log: logs\web.log && npm run dev > ..\logs\web.log 2>&1"
 
-echo [..] Жду, пока поднимется API. При первом запуске скачивается MongoDB -
-echo      это может занять несколько минут...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$deadline=(Get-Date).AddMinutes(15); while((Get-Date) -lt $deadline){ try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 http://localhost:5000/api/health | Out-Null; exit 0 } catch { Start-Sleep -Seconds 2 } }; exit 1"
+echo.
+echo [..] Waiting for the API. The first start downloads MongoDB, which can take
+echo      10-20 minutes on a slow connection...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$deadline=(Get-Date).AddMinutes(30); while((Get-Date) -lt $deadline){ try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 http://localhost:5000/api/health | Out-Null; exit 0 } catch { Start-Sleep -Seconds 3 } }; exit 1"
 if errorlevel 1 (
-  echo [!] API не ответил за 15 минут. Посмотрите ошибки в окне "RoadReady API".
+  echo [!] The API did not answer in 30 minutes. See logs\api.log
   pause
   exit /b 1
 )
 
-echo [ok] API работает: http://localhost:5000/api/health
+echo [ok] API is running: http://localhost:5000/api/health
 start "" http://localhost:5173
 echo.
-echo  Сайт: http://localhost:5173
-echo  Вход администратора - в файле ЗАПУСК.txt
-echo  Чтобы остановить - закройте окна "RoadReady API" и "RoadReady Web".
+echo  Site: http://localhost:5173
+echo  Admin login: see the instructions .txt file in this folder
+echo  To stop: close the "RoadReady API" and "RoadReady Web" windows.
 echo.
 pause
