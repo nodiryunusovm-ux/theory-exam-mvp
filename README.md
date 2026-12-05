@@ -55,6 +55,26 @@ theory-exam-mvp/
 - Node.js 18+
 - MongoDB — local, or a free [MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register) cluster
 
+## Quick Start (local, no MongoDB install)
+
+On Windows: install [Node.js LTS](https://nodejs.org), then double-click
+**`start-windows.bat`** (instructions in Russian: `ЗАПУСК.txt`). It creates the
+`.env` files, installs dependencies, starts the API and the site and opens
+http://localhost:5173.
+
+Any OS, by hand:
+
+```bash
+cd backend && npm install && cp .env.example .env && npm run dev:local
+# in another terminal
+cd frontend && npm install && cp .env.example .env && npm run dev
+```
+
+`npm run dev:local` starts an embedded MongoDB (downloaded once by
+`mongodb-memory-server`), keeps its data in `backend/.local-db`, and on the
+first run adds demo data: 3 topics, 15 questions (UZ/RU) and a local admin
+account — the credentials are at the top of `backend/scripts/seed-demo.js`.
+
 ## Setup
 
 ### 1. Backend

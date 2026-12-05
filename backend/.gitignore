@@ -6,3 +6,6 @@ scripts/backups/
 
 # Files uploaded through the admin panel (folders are created at startup)
 uploads/
+
+# Local development database (npm run dev:local)
+.local-db/

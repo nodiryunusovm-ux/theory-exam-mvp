@@ -1,12 +1,14 @@
 {
   "name": "theory-exam-backend",
   "version": "1.0.0",
-  "description": "Driving Theory Exam Prep Platform - API (Phase 1: Auth & Dashboard)",
+  "description": "Driving Theory Exam Prep Platform - API",
   "type": "module",
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
+    "dev:local": "node scripts/dev-local.js",
+    "seed:demo": "node scripts/seed-demo.js",
     "migrate:questions": "node scripts/migrate-questions-v2.js",
     "migrate:questions:apply": "node scripts/migrate-questions-v2.js --apply"
   },
@@ -27,7 +29,8 @@
     "nodemailer": "^6.x"
   },
   "devDependencies": {
-    "nodemon": "^3.1.7"
+    "nodemon": "^3.1.7",
+    "mongodb-memory-server": "^10.1.4"
   },
   "engines": {
     "node": ">=18.0.0"
