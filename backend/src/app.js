@@ -33,7 +33,7 @@ if (env.trustProxy) {
 // --- Core middleware ---
 app.use(
   cors({
-    origin: env.clientUrl,
+    origin: env.clientUrls,
     credentials: true,
   })
 );

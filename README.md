@@ -123,6 +123,18 @@ images and videos are loaded from the same host.
 
 Register in the app, then in MongoDB set `role: "admin"` on your user document.
 
+## Deployment
+
+`render.yaml` describes the API (Render web service) and the site (Render
+static site); the database is MongoDB Atlas. Step-by-step guide in Russian,
+including a custom domain and switching payments on: **[DEPLOY.md](DEPLOY.md)**.
+
+Production settings worth knowing:
+- `CLIENT_URL` can list several site addresses, comma-separated (hosting
+  address + your domain); the first is used in email and payment links.
+- `ADMIN_EMAIL` / `ADMIN_PASSWORD` create the first admin on an empty database.
+- Payme / Click buttons appear only when all of that provider's keys are set.
+
 ## Payments
 
 Webhook URLs to register with the providers:

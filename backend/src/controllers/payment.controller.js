@@ -12,6 +12,11 @@ import {
   PREMIUM_PRICE_UZS,
 } from '../services/click.service.js';
 import { Payment } from '../models/Payment.model.js';
+import { env } from '../config/env.js';
+import { ApiError } from '../utils/ApiError.js';
+
+const paymentsDisabled = () =>
+  new ApiError(503, 'Online payment is not available yet', [], 'PAYMENTS_DISABLED');
 
 // @route  GET /api/payment/info
 // @access Private
@@ -29,6 +34,8 @@ export const getPaymentInfo = asyncHandler(async (req, res) => {
       subscriptionExpiresAt: user.subscriptionExpiresAt,
       premiumPriceUzs: PREMIUM_PRICE_UZS,
       premiumPriceTiyin: PREMIUM_PRICE_TIYIN,
+      // Which payment buttons the site should show
+      providers: { payme: env.paymeEnabled, click: env.clickEnabled },
       lastPayment: lastPayment
         ? { provider: lastPayment.provider, paidAt: lastPayment.paidAt }
         : null,
@@ -36,9 +43,22 @@ export const getPaymentInfo = asyncHandler(async (req, res) => {
   });
 });
 
+// @route  GET /api/payment/providers
+// @access Public — lets the pricing page show only the payment buttons that work
+export const getPaymentProviders = (req, res) => {
+  res.json({
+    success: true,
+    data: {
+      providers: { payme: env.paymeEnabled, click: env.clickEnabled },
+      premiumPriceUzs: PREMIUM_PRICE_UZS,
+    },
+  });
+};
+
 // @route  POST /api/payment/payme/checkout
 // @access Private
 export const paymeCheckout = asyncHandler(async (req, res) => {
+  if (!env.paymeEnabled) throw paymentsDisabled();
   const orderId = `${req.user._id}_${uuidv4().slice(0, 8)}`;
   const url = createPaymeUrl(req.user, orderId);
   res.json({ success: true, data: { url, orderId } });
@@ -82,6 +102,7 @@ export const paymeWebhook = asyncHandler(async (req, res) => {
 // @route  POST /api/payment/click/checkout
 // @access Private
 export const clickCheckout = asyncHandler(async (req, res) => {
+  if (!env.clickEnabled) throw paymentsDisabled();
   const orderId = `${req.user._id}_${uuidv4().slice(0, 8)}`;
   const url = createClickUrl(req.user, orderId);
   res.json({ success: true, data: { url, orderId } });

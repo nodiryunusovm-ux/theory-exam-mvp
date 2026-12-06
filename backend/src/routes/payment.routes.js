@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   getPaymentInfo,
+  getPaymentProviders,
   paymeCheckout,
   paymeWebhook,
   clickCheckout,
@@ -11,6 +12,7 @@ import { protect } from '../middleware/auth.middleware.js';
 const router = Router();
 
 // Info
+router.get('/providers', getPaymentProviders); // public
 router.get('/info', protect, getPaymentInfo);
 
 // Payme

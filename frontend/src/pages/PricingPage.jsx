@@ -7,7 +7,7 @@ import Badge from '../components/ui/Badge';
 import Spinner from '../components/ui/Spinner';
 import { useLang } from '../hooks/useLang';
 import { useAuth } from '../hooks/useAuth';
-import { getPaymentInfoApi, paymeCheckoutApi, clickCheckoutApi } from '../features/payment/paymentApi';
+import { getPaymentInfoApi, getPaymentProvidersApi, paymeCheckoutApi, clickCheckoutApi } from '../features/payment/paymentApi';
 
 const FREE_FEATURES_UZ = [
   "Kuniga 3 ta test",
@@ -44,6 +44,14 @@ export default function PricingPage() {
   const [paymentInfo, setPaymentInfo] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [paying, setPaying] = useState('');
+  // Which payment methods are switched on (the server knows if keys are set)
+  const [providers, setProviders] = useState({ payme: false, click: false });
+
+  useEffect(() => {
+    getPaymentProvidersApi()
+      .then((d) => setProviders(d.providers || { payme: false, click: false }))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -170,43 +178,57 @@ export default function PricingPage() {
 
                 {!isPremium && (
                   <div className="flex flex-col gap-3">
+                    {!providers.payme && !providers.click && (
+                      <div className="rounded-xl border border-signal-500/40 bg-signal-50 px-4 py-3 text-center text-sm font-medium text-signal-700">
+                        {lang === 'uz'
+                          ? "Onlayn to'lov tez orada ishga tushadi. Hozircha barcha bepul imkoniyatlardan foydalaning!"
+                          : "Онлайн-оплата скоро заработает. Пока пользуйтесь всеми бесплатными возможностями!"}
+                      </div>
+                    )}
+
                     {/* Payme */}
-                    <button
-                      onClick={handlePayme}
-                      disabled={!!paying}
-                      className="flex w-full items-center justify-center gap-3 rounded-xl border-2 border-[#0094f0] bg-surface px-5 py-3.5 font-semibold text-[#0094f0] transition-all hover:bg-[#0094f0] hover:text-white disabled:opacity-50"
-                    >
-                      {paying === 'payme' ? (
-                        <span className="animate-spin">⏳</span>
-                      ) : (
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/>
-                        </svg>
-                      )}
-                      {lang === 'uz' ? "Payme orqali to'lash" : "Оплатить через Payme"}
-                    </button>
+                    {providers.payme && (
+                      <button
+                        onClick={handlePayme}
+                        disabled={!!paying}
+                        className="flex w-full items-center justify-center gap-3 rounded-xl border-2 border-[#0094f0] bg-surface px-5 py-3.5 font-semibold text-[#0094f0] transition-all hover:bg-[#0094f0] hover:text-white disabled:opacity-50"
+                      >
+                        {paying === 'payme' ? (
+                          <span className="animate-spin">⏳</span>
+                        ) : (
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/>
+                          </svg>
+                        )}
+                        {lang === 'uz' ? "Payme orqali to'lash" : "Оплатить через Payme"}
+                      </button>
+                    )}
 
                     {/* Click */}
-                    <button
-                      onClick={handleClick}
-                      disabled={!!paying}
-                      className="flex w-full items-center justify-center gap-3 rounded-xl border-2 border-[#00A859] bg-surface px-5 py-3.5 font-semibold text-[#00A859] transition-all hover:bg-[#00A859] hover:text-white disabled:opacity-50"
-                    >
-                      {paying === 'click' ? (
-                        <span className="animate-spin">⏳</span>
-                      ) : (
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-5h2v2h-2zm0-8h2v6h-2z"/>
-                        </svg>
-                      )}
-                      {lang === 'uz' ? "Click orqali to'lash" : "Оплатить через Click"}
-                    </button>
+                    {providers.click && (
+                      <button
+                        onClick={handleClick}
+                        disabled={!!paying}
+                        className="flex w-full items-center justify-center gap-3 rounded-xl border-2 border-[#00A859] bg-surface px-5 py-3.5 font-semibold text-[#00A859] transition-all hover:bg-[#00A859] hover:text-white disabled:opacity-50"
+                      >
+                        {paying === 'click' ? (
+                          <span className="animate-spin">⏳</span>
+                        ) : (
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-5h2v2h-2zm0-8h2v6h-2z"/>
+                          </svg>
+                        )}
+                        {lang === 'uz' ? "Click orqali to'lash" : "Оплатить через Click"}
+                      </button>
+                    )}
 
+                    {(providers.payme || providers.click) && (
                     <p className="text-center text-xs text-ink/40">
                       {lang === 'uz'
                         ? "To'lov xavfsiz. Obunani istalgan vaqtda bekor qilish mumkin."
                         : "Оплата безопасна. Подписку можно отменить в любое время."}
                     </p>
+                    )}
                   </div>
                 )}
               </div>

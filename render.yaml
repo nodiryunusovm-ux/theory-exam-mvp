@@ -1,0 +1,51 @@
+# Render Blueprint for tezzPrava: the API (Node web service) and the site
+# (static). Create both at once in Render: New → Blueprint → this repository.
+# Values marked "sync: false" are asked for once, when the Blueprint is
+# created. Step-by-step guide: DEPLOY.md
+services:
+  # ── API ────────────────────────────────────────────────────────────────
+  - type: web
+    name: tezzprava-api
+    runtime: node
+    plan: free            # upgrade to "starter" before switching payments on
+    region: frankfurt     # closest Render region to Uzbekistan
+    rootDir: backend
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # MongoDB Atlas connection string (mongodb+srv://…)
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      # Site address(es), comma-separated: https://tezzprava.onrender.com
+      # (add your own domain here later)
+      - key: CLIENT_URL
+        sync: false
+      # Admin account created on first start (empty database)
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+  # ── Site ───────────────────────────────────────────────────────────────
+  - type: web
+    name: tezzprava
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    # Single-page app: every path is served by index.html
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # API address the site calls: https://tezzprava-api.onrender.com/api
+      - key: VITE_API_URL
+        sync: false

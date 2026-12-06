@@ -19,6 +19,20 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+// Site addresses allowed to call the API (CORS):
+// - CLIENT_URL: one or more addresses, comma-separated (e.g. your domain);
+// - SITE_HOST: the hosting address as a bare host name, filled in by
+//   render.yaml (e.g. "tezzprava.onrender.com").
+// The first address is used in links (password reset, payment return).
+const clientUrls = [
+  ...(process.env.CLIENT_URL || '').split(','),
+  ...(process.env.SITE_HOST ? [`https://${process.env.SITE_HOST}`] : []),
+]
+  .map((u) => u.trim().replace(/\/+$/, ''))
+  .filter(Boolean)
+  .filter((u, i, all) => all.indexOf(u) === i);
+if (clientUrls.length === 0) clientUrls.push('http://localhost:5173');
+
 function parseTrustProxy(value, nodeEnv) {
   if (value === undefined || value === '') return nodeEnv === 'production' ? 1 : false;
   if (value === 'false' || value === '0') return false;
@@ -33,7 +47,14 @@ export const env = {
   mongoUri: process.env.MONGO_URI,
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  clientUrl: clientUrls[0],
+  clientUrls,
+
+  // Creates (or promotes) this admin account on start, if both are set.
+  // The password is used only when the account is first created.
+  adminEmail: process.env.ADMIN_EMAIL || '',
+  adminPassword: process.env.ADMIN_PASSWORD || '',
+  adminName: process.env.ADMIN_NAME || 'Admin',
 
   // Number of proxy hops to trust for the client IP (0/false = none).
   // Defaults to 1 in production, which fits most hosting platforms.
@@ -50,6 +71,12 @@ export const env = {
   clickMerchantId: process.env.CLICK_MERCHANT_ID || '',
   clickSecretKey: process.env.CLICK_SECRET_KEY || '',
   premiumPriceUzs: parseInt(process.env.PREMIUM_PRICE_UZS || '62375'),
+
+  // A provider is offered on the site only when all its keys are set.
+  paymeEnabled: Boolean(process.env.PAYME_ID && process.env.PAYME_KEY),
+  clickEnabled: Boolean(
+    process.env.CLICK_SERVICE_ID && process.env.CLICK_MERCHANT_ID && process.env.CLICK_SECRET_KEY
+  ),
 
   // Email (SMTP) — works with Gmail App Password or Resend SMTP
   smtpHost: process.env.SMTP_HOST || '',

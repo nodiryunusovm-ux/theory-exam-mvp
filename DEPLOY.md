@@ -1,0 +1,101 @@
+# Запуск tezzPrava на хостинге (Render + MongoDB Atlas)
+
+Что получится:
+
+| Часть | Где | Тариф | Адрес |
+|---|---|---|---|
+| Сайт (React) | Render, Static Site | бесплатно | `https://tezzprava.onrender.com` |
+| API (Node.js) | Render, Web Service | бесплатно (Free) | `https://tezzprava-api.onrender.com` |
+| База данных | MongoDB Atlas | бесплатно (M0, 512 МБ) | — |
+
+Оба сервиса Render описаны в файле `render.yaml`, поэтому создаются за один шаг.
+После этого каждый push в ветку `main` на GitHub обновляет сайт автоматически.
+
+---
+
+## 1. База данных — MongoDB Atlas
+
+1. Зарегистрируйтесь на https://www.mongodb.com/cloud/atlas/register (можно через Google).
+2. **Create a cluster** → тариф **M0 (Free)** → провайдер **AWS** → регион **Frankfurt (eu-central-1)**
+   (тот же регион, что у API — так быстрее) → **Create**.
+3. **Database Access** → **Add New Database User**:
+   - способ — Password; имя, например, `tezzprava`;
+   - **Autogenerate Secure Password** → скопируйте пароль и сохраните у себя;
+   - права — *Read and write to any database* → **Add User**.
+4. **Network Access** → **Add IP Address** → **Allow access from anywhere** (`0.0.0.0/0`) → **Confirm**.
+   У бесплатного Render нет постоянного IP-адреса, поэтому без этого API не подключится.
+   Защиту обеспечивают имя пользователя и длинный пароль.
+5. **Database** → **Connect** → **Drivers** → скопируйте строку подключения вида
+   `mongodb+srv://tezzprava:<db_password>@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`
+6. Подставьте пароль вместо `<db_password>` и имя базы `tezzprava` после `.net/`:
+   ```
+   mongodb+srv://tezzprava:ВАШ_ПАРОЛЬ@cluster0.xxxxx.mongodb.net/tezzprava?retryWrites=true&w=majority&appName=Cluster0
+   ```
+   Это значение `MONGO_URI`. Никому его не отправляйте — оно вводится только в Render.
+
+## 2. Сайт и API — Render
+
+1. Зарегистрируйтесь на https://render.com через **GitHub** (аккаунт, где лежит репозиторий).
+2. **New** → **Blueprint** → разрешите Render доступ к репозиторию **theory-exam-mvp** → выберите его.
+3. Render прочитает `render.yaml` и попросит заполнить значения:
+
+   | Переменная | Сервис | Что вписать |
+   |---|---|---|
+   | `MONGO_URI` | tezzprava-api | строка подключения из шага 1.6 |
+   | `CLIENT_URL` | tezzprava-api | `https://tezzprava.onrender.com` |
+   | `ADMIN_EMAIL` | tezzprava-api | ваша почта для входа администратора |
+   | `ADMIN_PASSWORD` | tezzprava-api | пароль администратора, минимум 8 символов |
+   | `VITE_API_URL` | tezzprava | `https://tezzprava-api.onrender.com/api` |
+
+   `JWT_SECRET` Render сгенерирует сам.
+4. **Apply** — Render соберёт и запустит оба сервиса (5–10 минут).
+5. Если имя `tezzprava` или `tezzprava-api` уже занято, Render добавит к адресу суффикс.
+   Тогда откройте настоящие адреса сервисов и поправьте:
+   - у **tezzprava-api** → Environment → `CLIENT_URL` = адрес сайта;
+   - у **tezzprava** → Environment → `VITE_API_URL` = адрес API + `/api`,
+     затем **Manual Deploy** → *Deploy latest commit* (сайт собирается с этим адресом).
+
+## 3. Проверка
+
+1. Откройте `https://tezzprava-api.onrender.com/api/health` — должно быть `{"success":true,...}`.
+2. Откройте `https://tezzprava.onrender.com` и войдите с `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+   Администратор создаётся при первом запуске API; пароль из переменной используется только один раз —
+   дальше меняйте его через «Parolni unutdingizmi?» (когда настроена почта).
+3. Зайдите в `/admin`, создайте темы и вопросы, опубликуйте их.
+
+## 4. Свой домен
+
+На примере `tezzprava.uz` (подставьте свой):
+
+1. Render → сервис **tezzprava** (сайт) → **Settings** → **Custom Domains** →
+   добавьте `tezzprava.uz` и `www.tezzprava.uz`.
+2. Render → сервис **tezzprava-api** → **Settings** → **Custom Domains** → добавьте `api.tezzprava.uz`.
+3. Render покажет DNS-записи (A-запись для корня домена и CNAME для `www` и `api`).
+   Добавьте их в панели регистратора домена. Обновление DNS занимает от минут до нескольких часов;
+   HTTPS-сертификаты Render выпустит сам.
+4. Когда домены станут зелёными (Verified), поменяйте переменные:
+   - **tezzprava-api** → `CLIENT_URL` = `https://tezzprava.uz,https://www.tezzprava.uz,https://tezzprava.onrender.com`
+   - **tezzprava** → `VITE_API_URL` = `https://api.tezzprava.uz/api` → **Manual Deploy**.
+
+## 5. Ограничения бесплатного тарифа
+
+- **API засыпает** после 15 минут без запросов; первое открытие после этого — около минуты.
+- **Загруженные файлы не сохраняются**: картинки и видео, загруженные в админке, пропадают
+  при каждом перезапуске и засыпании API. Пока на бесплатном тарифе — добавляйте к вопросам
+  видео ссылкой на YouTube, а картинки не загружайте. Решения: тариф Starter + диск в Render
+  или хранение файлов в Cloudinary (нужна небольшая доработка кода).
+- **Онлайн-оплата выключена**: без ключей Payme/Click на странице тарифов показывается
+  «Onlayn to'lov tez orada ishga tushadi».
+
+## 6. Когда появятся договоры с Payme / Click
+
+1. **tezzprava-api** → Settings → **Instance Type** → **Starter** (API перестанет засыпать —
+   иначе Payme и Click не дождутся ответа и платёж оборвётся).
+2. Environment → добавьте ключи:
+   - Payme: `PAYME_ID`, `PAYME_KEY`, `PAYME_ENV=production`
+   - Click: `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID`, `CLICK_SECRET_KEY`
+3. В кабинетах Payme и Click укажите адреса для уведомлений:
+   - Payme: `https://api.ВАШ-ДОМЕН/api/payment/payme/webhook`
+   - Click (Prepare и Complete): `https://api.ВАШ-ДОМЕН/api/payment/click/webhook`
+4. Кнопки оплаты появятся на сайте сами — только для тех систем, у которых заданы все ключи.
+   Сначала проверьте оплату в тестовом режиме (песочница Payme, тестовый сервис Click).
