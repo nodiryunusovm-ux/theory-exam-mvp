@@ -145,7 +145,7 @@ export default function ExamPage() {
           <Button
             onClick={() => {
               if (confirm(lang === 'uz'
-                ? `${answeredCount}/${questions.length} savol javob berildi. Imtihonni topshirasizmi?`
+                ? `${answeredCount}/${questions.length} savolga javob berildi. Imtihonni topshirasizmi?`
                 : `Отвечено ${answeredCount}/${questions.length} вопросов. Завершить экзамен?`
               )) handleSubmit(false);
             }}
@@ -168,7 +168,7 @@ export default function ExamPage() {
       <main className="flex flex-1 gap-6 p-6">
         {/* Question navigation sidebar */}
         <aside className="hidden w-56 shrink-0 lg:block">
-          <div className="sticky top-24 rounded-card border border-line bg-white p-4 shadow-soft">
+          <div className="sticky top-24 rounded-card border border-line bg-surface p-4 shadow-soft">
             <p className="mb-3 text-xs font-bold uppercase tracking-widest text-ink/40">
               {lang === 'uz' ? "Savollar" : "Вопросы"}
             </p>
@@ -208,7 +208,7 @@ export default function ExamPage() {
 
         {/* Question area */}
         <div className="flex-1">
-          <div className="rounded-card border border-line bg-white p-6 shadow-soft">
+          <div className="rounded-card border border-line bg-surface p-6 shadow-soft">
             <div className="mb-2 flex items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-widest text-ink/40">
                 {lang === 'uz' ? "Savol" : "Вопрос"} {currentIndex + 1} / {questions.length}
@@ -242,7 +242,7 @@ export default function ExamPage() {
                     className={`rounded-xl px-5 py-4 text-left text-sm font-medium transition-all duration-150 ${
                       isSelected
                         ? 'border-2 border-signal-500 bg-signal-50 text-ink'
-                        : 'border-2 border-line bg-white text-ink hover:border-signal-300 hover:bg-signal-50/50'
+                        : 'border-2 border-line bg-surface text-ink hover:border-signal-300 hover:bg-signal-50/50'
                     }`}
                   >
                     <span className={`mr-3 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${

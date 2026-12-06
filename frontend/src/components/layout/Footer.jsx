@@ -12,11 +12,11 @@ export default function Footer() {
               <path d="M12 3L20 9V21H15V15H9V21H4V9L12 3Z" fill="white"/>
             </svg>
           </div>
-          <span className="font-bold text-theme">RoadReady</span>
+          <span className="font-bold text-theme">tezzPrava</span>
         </div>
-        <p className="text-theme3">© {new Date().getFullYear()} RoadReady. {lang === 'uz' ? "Barcha huquqlar himoyalangan." : "Все права защищены."}</p>
+        <p className="text-theme3">© {new Date().getFullYear()} tezzPrava. {lang === 'uz' ? "Barcha huquqlar himoyalangan." : "Все права защищены."}</p>
         <Link to="/" className="font-medium text-theme2 hover:text-primary-500 transition-colors">
-          {lang === 'uz' ? "Tepaga qaytish" : "Наверх"} ↑
+          {lang === 'uz' ? "Yuqoriga qaytish" : "Наверх"} ↑
         </Link>
       </div>
     </footer>

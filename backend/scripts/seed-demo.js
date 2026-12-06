@@ -9,7 +9,7 @@
  *   npm run seed:demo
  *
  * Local admin account (for this demo database only):
- *   email:    admin@roadready.test
+ *   email:    admin@tezzprava.test
  *   password: Admin12345
  */
 import { User } from '../src/models/User.model.js';
@@ -18,7 +18,7 @@ import { Question } from '../src/models/Question.model.js';
 
 export const DEMO_ADMIN = {
   name: 'Admin',
-  email: 'admin@roadready.test',
+  email: 'admin@tezzprava.test',
   password: 'Admin12345',
 };
 
@@ -260,6 +260,17 @@ export const DEMO_TOPICS = [
     ],
   },
 ];
+
+/**
+ * Databases seeded before the project was renamed to tezzPrava have the demo
+ * admin under the old address; move it to the current one.
+ */
+export const renameLegacyDemoAdmin = async () => {
+  const LEGACY_EMAIL = 'admin@roadready.test';
+  if (await User.exists({ email: DEMO_ADMIN.email })) return false;
+  const res = await User.updateOne({ email: LEGACY_EMAIL }, { $set: { email: DEMO_ADMIN.email } });
+  return res.modifiedCount > 0;
+};
 
 /** Fills an empty database. Does nothing if any user already exists. */
 export const seedDemoIfEmpty = async () => {

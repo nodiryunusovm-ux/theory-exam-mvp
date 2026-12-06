@@ -19,7 +19,7 @@ export default function Navbar() {
     { to: '/topics', label: t('nav.topics'), icon: '📚' },
     { to: '/battles', label: t('nav.battles'), icon: '⚔️' },
     ...(user?.subscription === 'premium' ? [{ to: '/exam', label: lang === 'uz' ? 'Imtihon' : 'Экзамен', icon: '🎯' }] : []),
-    { to: '/referral', label: lang === 'uz' ? 'Taklif qiling' : 'Пригласить', icon: '🎁' },
+    { to: '/referral', label: lang === 'uz' ? 'Taklif qilish' : 'Пригласить', icon: '🎁' },
   ] : [];
 
   const isActive = (path) => location.pathname === path;
@@ -35,7 +35,7 @@ export default function Navbar() {
             </svg>
           </div>
           <span className="font-bold text-base tracking-tight text-theme">
-            RoadReady
+            tezzPrava
           </span>
         </Link>
 

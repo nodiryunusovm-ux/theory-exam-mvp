@@ -29,8 +29,8 @@ export default function ReferralPage() {
 
   const handleShare = async () => {
     const text = lang === 'uz'
-      ? `RoadReady'da haydovchilik nazariy imtihoniga tayyorgarlik ko'ring! Mening havolam orqali ro'yxatdan o'ting va 3 kunlik Premium oling: ${shareLink}`
-      : `Готовься к теории вождения на RoadReady! Зарегистрируйся по моей ссылке и получи 3 дня Premium: ${shareLink}`;
+      ? `tezzPrava'da haydovchilik nazariy imtihoniga tayyorgarlik ko'ring! Mening havolam orqali ro'yxatdan o'ting va 3 kunlik Premium oling: ${shareLink}`
+      : `Готовься к теории вождения на tezzPrava! Зарегистрируйся по моей ссылке и получи 3 дня Premium: ${shareLink}`;
 
     if (navigator.share) {
       try { await navigator.share({ text }); } catch { /* user cancelled */ }
@@ -80,7 +80,7 @@ export default function ReferralPage() {
             <div className="rounded-xl border border-theme bg-surface p-4 text-center">
               <p className="text-2xl font-extrabold text-warning-500">{stats?.referralDaysEarned || 0}</p>
               <p className="mt-0.5 text-xs text-theme3">
-                {lang === 'uz' ? "Ishlangan Premium kunlar" : 'Дней Premium заработано'}
+                {lang === 'uz' ? "Olingan Premium kunlar" : 'Дней Premium заработано'}
               </p>
             </div>
           </div>

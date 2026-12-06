@@ -33,7 +33,7 @@ export default function TopicDetailPage() {
       if (e.code === 'DAILY_LIMIT') {
         setLimitReached(true);
         setError(lang === 'uz'
-          ? "Bepul tarifda kuniga 3 ta test. Cheksiz testlar uchun Premium'ga o'ting."
+          ? "Bepul tarifda kuniga 3 ta test yechish mumkin. Cheksiz testlar uchun Premium'ga o'ting."
           : 'В бесплатном тарифе 3 теста в день. Для безлимитных тестов перейдите на Премиум.');
       } else {
         setError(e.message);
@@ -69,7 +69,7 @@ export default function TopicDetailPage() {
                   onClick={() => navigate('/pricing')}
                   className="ml-2 font-semibold underline hover:no-underline"
                 >
-                  {lang === 'uz' ? 'Tariflarni ko‘rish' : 'Посмотреть тарифы'}
+                  {lang === 'uz' ? "Tariflarni ko'rish" : 'Посмотреть тарифы'}
                 </button>
               )}
             </div>
@@ -113,7 +113,7 @@ export default function TopicDetailPage() {
                 <div className="my-5 space-y-2.5 text-sm text-theme2">
                   {[
                     { icon: '📝', text: t('topicDetail.questions20') },
-                    { icon: '⭐', text: `${t('topicDetail.earnXP')} ${20 * 10 + 50} XP` },
+                    { icon: '⭐', text: `${t('topicDetail.earnXP')} ${20 * 10 + 50 + 100} XP` },
                     { icon: '⏱️', text: t('topicDetail.noTimeLimit') },
                     { icon: '🎯', text: t('topicDetail.passMark') },
                     { icon: '🎬', text: lang === 'uz' ? 'Video tushuntirish har bir savolda' : 'Видео для каждого вопроса' },

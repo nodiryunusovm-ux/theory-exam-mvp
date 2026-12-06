@@ -58,7 +58,7 @@ export default function ResetPasswordPage() {
               <path d="M12 3L20 9V21H15V15H9V21H4V9L12 3Z" fill="white" />
             </svg>
           </div>
-          <span className="font-bold text-theme">RoadReady</span>
+          <span className="font-bold text-theme">tezzPrava</span>
         </Link>
 
         {missingLink ? (

@@ -1,4 +1,4 @@
-# RoadReady — Driving Theory Exam Prep Platform
+# tezzPrava — Driving Theory Exam Prep Platform
 
 Platform for preparing for the driving theory exam, in Uzbek and Russian.
 Learners practice by topic, take a timed exam simulation, compete in

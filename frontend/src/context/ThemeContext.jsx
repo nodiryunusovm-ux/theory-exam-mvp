@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ThemeContext } from './ThemeContextDefinition';
 
-const STORAGE_KEY = 'roadready_theme';
+const STORAGE_KEY = 'tezzprava_theme';
+const LEGACY_KEY = 'roadready_theme'; // before the rename to tezzPrava
 
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
-    return localStorage.getItem(STORAGE_KEY) || 'dark'; // dark default
+    return localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY) || 'dark'; // dark default
   });
 
   useEffect(() => {

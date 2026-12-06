@@ -167,7 +167,7 @@ function TopicsTab({ topics, onRefresh, lang, onManageQuestions }) {
               </div>
               <div className="mt-3">
                 <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-theme2 hover:text-primary-500">
-                  {uploading[tp._id] ? '⏳ Yuklanmoqda...' : '📷 Muqova rasm yuklash'}
+                  {uploading[tp._id] ? '⏳ Yuklanmoqda...' : '📷 Muqova rasmini yuklash'}
                   <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files[0] && handleThumbnail(tp._id, e.target.files[0])} />
                 </label>
               </div>
@@ -402,7 +402,7 @@ function QuestionCard({ question: q, number, lang, onEdit, onDelete, onToggle, o
                 placeholder="https://youtube.com/watch?v=..."
                 className="flex-1 rounded-md border border-theme bg-surface px-3 py-2 text-sm text-theme outline-none focus:border-primary-500" />
               <Button onClick={handleYoutube} variant="primary" size="sm">Saqlash</Button>
-              <Button onClick={() => setShowYt(false)} variant="ghost" size="sm">Bekor</Button>
+              <Button onClick={() => setShowYt(false)} variant="ghost" size="sm">Bekor qilish</Button>
             </div>
           )}
 

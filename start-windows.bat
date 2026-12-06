@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title RoadReady - setup
+title tezzPrava - setup
 if not exist "logs\" mkdir logs
 
 rem Keep npm's cache and temporary files next to the project, on the same
@@ -13,7 +13,7 @@ set "TMP=%~dp0.tmp"
 
 echo.
 echo  ==========================================
-echo    RoadReady - local start
+echo    tezzPrava - local start
 echo  ==========================================
 echo.
 
@@ -81,10 +81,10 @@ if not exist "frontend\node_modules\.package-lock.json" (
 
 rem --- 4. Start ----------------------------------------------------------------
 echo.
-echo [..] Starting API (window "RoadReady API", log logs\api.log)
-start "RoadReady API" cmd /k "cd /d "%~dp0backend" && echo RoadReady API - do not close this window. Log: logs\api.log && npm run dev:local > ..\logs\api.log 2>&1"
-echo [..] Starting site (window "RoadReady Web", log logs\web.log)
-start "RoadReady Web" cmd /k "cd /d "%~dp0frontend" && echo RoadReady Web - do not close this window. Log: logs\web.log && npm run dev > ..\logs\web.log 2>&1"
+echo [..] Starting API (window "tezzPrava API", log logs\api.log)
+start "tezzPrava API" cmd /k "cd /d "%~dp0backend" && echo tezzPrava API - do not close this window. Log: logs\api.log && npm run dev:local > ..\logs\api.log 2>&1"
+echo [..] Starting site (window "tezzPrava Web", log logs\web.log)
+start "tezzPrava Web" cmd /k "cd /d "%~dp0frontend" && echo tezzPrava Web - do not close this window. Log: logs\web.log && npm run dev > ..\logs\web.log 2>&1"
 
 echo.
 echo [..] Waiting for the API. The first start downloads MongoDB, which can take
@@ -101,6 +101,6 @@ start "" http://localhost:5173
 echo.
 echo  Site: http://localhost:5173
 echo  Admin login: see the instructions .txt file in this folder
-echo  To stop: close the "RoadReady API" and "RoadReady Web" windows.
+echo  To stop: close the "tezzPrava API" and "tezzPrava Web" windows.
 echo.
 pause

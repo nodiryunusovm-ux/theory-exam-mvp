@@ -9,7 +9,7 @@ export default function PricingPreview() {
     : ['3 теста в день', 'Первые 2 темы', 'Базовая статистика'];
 
   const premiumPlans = lang === 'uz'
-    ? ['Cheksiz testlar', 'Barcha mavzular', 'Bellashuvlar', 'Real imtihon simulyatori', 'Video tushuntirishlar']
+    ? ['Cheksiz testlar', 'Barcha mavzular', 'Bellashuvlar', 'Haqiqiy imtihon simulyatori', 'Video tushuntirishlar']
     : ['Безлимитные тесты', 'Все темы', 'Баттлы', 'Симулятор экзамена', 'Видеообъяснения'];
 
   return (
@@ -27,7 +27,7 @@ export default function PricingPreview() {
               {lang === 'uz' ? "Bepul" : "Бесплатно"}
             </span>
             <p className="mt-4 text-4xl font-extrabold text-theme">$0</p>
-            <p className="text-sm text-theme3">{lang === 'uz' ? "doimo" : "навсегда"}</p>
+            <p className="text-sm text-theme3">{lang === 'uz' ? "muddatsiz" : "навсегда"}</p>
             <ul className="mt-6 space-y-3">
               {freePlans.map((f, i) => (
                 <li key={i} className="flex items-center gap-2.5 text-sm text-theme2">

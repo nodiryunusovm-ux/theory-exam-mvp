@@ -41,17 +41,17 @@ export const sendPasswordResetEmail = async ({ to, name, resetUrl }) => {
       <h2 style="color: #0F172A; margin-bottom: 8px;">Parolni tiklash / Восстановление пароля</h2>
       <p style="color: #475569; line-height: 1.6;">
         Salom ${name || ''},<br/>
-        RoadReady hisobingiz uchun parolni tiklash so'raldi. Quyidagi tugmani bosing:
+        tezzPrava hisobingiz uchun parolni tiklash so'raldi. Quyidagi tugmani bosing:
       </p>
       <p style="color: #475569; line-height: 1.6;">
         Здравствуйте, ${name || ''}!<br/>
-        Был запрошен сброс пароля для вашего аккаунта RoadReady. Нажмите на кнопку ниже:
+        Был запрошен сброс пароля для вашего аккаунта tezzPrava. Нажмите на кнопку ниже:
       </p>
       <a href="${resetUrl}" style="display: inline-block; background: #2563EB; color: #fff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; margin: 16px 0;">
         Parolni tiklash / Сбросить пароль
       </a>
       <p style="color: #94A3B8; font-size: 13px; line-height: 1.6; margin-top: 24px;">
-        Havola 1 soat ichida amal qiladi. Agar bu so'rovni siz yubormagan bo'lsangiz, bu xabarni e'tiborsiz qoldiring.<br/>
+        Havola 1 soat davomida amal qiladi. Agar bu so'rovni siz yubormagan bo'lsangiz, bu xabarni e'tiborsiz qoldiring.<br/>
         Ссылка действительна 1 час. Если вы не запрашивали сброс пароля, просто проигнорируйте это письмо.
       </p>
     </div>
@@ -60,7 +60,7 @@ export const sendPasswordResetEmail = async ({ to, name, resetUrl }) => {
   await t.sendMail({
     from: env.smtpFrom || env.smtpUser,
     to,
-    subject: "Parolni tiklash / Восстановление пароля — RoadReady",
+    subject: "Parolni tiklash / Восстановление пароля — tezzPrava",
     html,
   });
 };

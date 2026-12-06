@@ -17,7 +17,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { seedDemoIfEmpty } from './seed-demo.js';
+import { seedDemoIfEmpty, renameLegacyDemoAdmin } from './seed-demo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DB_PATH = path.join(__dirname, '..', '.local-db');
@@ -48,6 +48,7 @@ process.env.MONGO_URI = uri; // read by src/config/env.js (dotenv won't override
 console.log(`✅ Local MongoDB is running: ${uri}`);
 
 await mongoose.connect(uri);
+await renameLegacyDemoAdmin();
 await seedDemoIfEmpty();
 await mongoose.disconnect();
 

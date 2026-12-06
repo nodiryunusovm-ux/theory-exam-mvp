@@ -163,10 +163,10 @@ export default function BattleQuizPage() {
           {/* Options */}
           <div className="mt-6 flex flex-col gap-3">
             {currentQuestion.options.map((option, idx) => {
-              let style = 'border-2 border-line bg-white text-ink hover:border-signal-500 hover:bg-signal-50';
+              let style = 'border-2 border-line bg-surface text-ink hover:border-signal-500 hover:bg-signal-50';
               if (!isAnswered && idx === selectedOption) style = 'border-2 border-signal-500 bg-signal-50 text-ink';
               if (isAnswered && idx === selectedOption) style = 'border-2 border-asphalt bg-asphalt text-paper';
-              if (isAnswered && idx !== selectedOption) style = 'border-2 border-line bg-white text-ink/30';
+              if (isAnswered && idx !== selectedOption) style = 'border-2 border-line bg-surface text-ink/30';
 
               return (
                 <button
@@ -197,7 +197,7 @@ export default function BattleQuizPage() {
           )}
 
           {isAnswered && (
-            <div className="mt-4 rounded-xl border border-line bg-white p-4 text-center">
+            <div className="mt-4 rounded-xl border border-line bg-surface p-4 text-center">
               <p className="font-medium text-ink/60">{t('quiz.answerRecorded')}</p>
             </div>
           )}

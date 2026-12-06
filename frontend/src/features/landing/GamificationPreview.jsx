@@ -59,7 +59,7 @@ export default function GamificationPreview() {
                 {[
                   { name: lang === 'uz' ? 'Birinchi qadam' : 'Первый шаг', earned: true },
                   { name: lang === 'uz' ? "Yo'l belgilari" : 'Знак профи', earned: true },
-                  { name: lang === 'uz' ? '7 kun seriya' : '7-дневная серия', earned: true },
+                  { name: lang === 'uz' ? '7 kunlik seriya' : '7-дневная серия', earned: true },
                   { name: lang === 'uz' ? 'Mukammal natija' : 'Идеальный счёт', earned: false },
                 ].map((a, i) => (
                   <span key={i} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-opacity ${a.earned ? 'border-warning-400 bg-warning-500/10 text-warning-600' : 'border-theme bg-surface2 text-theme3 opacity-40'}`}>

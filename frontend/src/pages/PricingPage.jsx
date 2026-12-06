@@ -12,7 +12,7 @@ import { getPaymentInfoApi, paymeCheckoutApi, clickCheckoutApi } from '../featur
 const FREE_FEATURES_UZ = [
   "Kuniga 3 ta test",
   "Faqat birinchi 2 ta mavzu",
-  "Asosiy taraqqiyot",
+  "Asosiy statistika",
 ];
 const FREE_FEATURES_RU = [
   "3 теста в день",
@@ -22,7 +22,7 @@ const FREE_FEATURES_RU = [
 const PREMIUM_FEATURES_UZ = [
   "Cheksiz testlar",
   "Barcha mavzular",
-  "Bellashuvlar (Battles)",
+  "Bellashuvlar",
   "Haqiqiy imtihon simulyatori",
   "Batafsil tahlil va statistika",
   "Video tushuntirishlar",
@@ -96,7 +96,7 @@ export default function PricingPage() {
             </h1>
             <p className="mt-4 text-lg text-ink/60">
               {lang === 'uz'
-                ? "Bepul boshlang. Tayyor bo'lganda yangilang."
+                ? "Bepul boshlang. Tayyor bo'lganingizda Premium'ga o'ting."
                 : "Начните бесплатно. Обновитесь, когда будете готовы."}
             </p>
           </div>
@@ -106,13 +106,13 @@ export default function PricingPage() {
           ) : (
             <div className="grid gap-8 sm:grid-cols-2">
               {/* Free Plan */}
-              <div className="rounded-card border-2 border-line bg-white p-8 shadow-soft">
+              <div className="rounded-card border-2 border-line bg-surface p-8 shadow-soft">
                 <Badge tone="neutral" className="mb-4">
                   {lang === 'uz' ? "Bepul" : "Бесплатно"}
                 </Badge>
                 <p className="font-display text-4xl font-extrabold text-ink">$0</p>
                 <p className="mt-1 text-sm text-ink/50">
-                  {lang === 'uz' ? "doimo" : "навсегда"}
+                  {lang === 'uz' ? "muddatsiz" : "навсегда"}
                 </p>
                 <ul className="my-6 space-y-3">
                   {freeFeatures.map((f, i) => (
@@ -128,13 +128,15 @@ export default function PricingPage() {
                   className="w-full"
                   disabled
                 >
-                  {lang === 'uz' ? "Joriy rejangiz" : "Ваш текущий план"}
+                  {isPremium
+                    ? (lang === 'uz' ? "Bepul tarif" : "Бесплатный тариф")
+                    : (lang === 'uz' ? "Joriy tarifingiz" : "Ваш текущий тариф")}
                 </Button>
               </div>
 
               {/* Premium Plan */}
-              <div className="relative rounded-card border-2 border-signal-500 bg-white p-8 shadow-lift">
-                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-pill bg-signal-500 px-4 py-1 text-xs font-bold uppercase tracking-wide text-ink">
+              <div className="relative rounded-card border-2 border-signal-500 bg-surface p-8 shadow-lift">
+                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-pill bg-signal-500 px-4 py-1 text-xs font-bold uppercase tracking-wide text-slate-900">
                   {lang === 'uz' ? "Tavsiya etiladi" : "Рекомендуется"}
                 </span>
                 <Badge tone="signal" className="mb-4">Premium</Badge>
@@ -172,7 +174,7 @@ export default function PricingPage() {
                     <button
                       onClick={handlePayme}
                       disabled={!!paying}
-                      className="flex w-full items-center justify-center gap-3 rounded-xl border-2 border-[#0094f0] bg-white px-5 py-3.5 font-semibold text-[#0094f0] transition-all hover:bg-[#0094f0] hover:text-white disabled:opacity-50"
+                      className="flex w-full items-center justify-center gap-3 rounded-xl border-2 border-[#0094f0] bg-surface px-5 py-3.5 font-semibold text-[#0094f0] transition-all hover:bg-[#0094f0] hover:text-white disabled:opacity-50"
                     >
                       {paying === 'payme' ? (
                         <span className="animate-spin">⏳</span>
@@ -188,7 +190,7 @@ export default function PricingPage() {
                     <button
                       onClick={handleClick}
                       disabled={!!paying}
-                      className="flex w-full items-center justify-center gap-3 rounded-xl border-2 border-[#00A859] bg-white px-5 py-3.5 font-semibold text-[#00A859] transition-all hover:bg-[#00A859] hover:text-white disabled:opacity-50"
+                      className="flex w-full items-center justify-center gap-3 rounded-xl border-2 border-[#00A859] bg-surface px-5 py-3.5 font-semibold text-[#00A859] transition-all hover:bg-[#00A859] hover:text-white disabled:opacity-50"
                     >
                       {paying === 'click' ? (
                         <span className="animate-spin">⏳</span>
@@ -202,7 +204,7 @@ export default function PricingPage() {
 
                     <p className="text-center text-xs text-ink/40">
                       {lang === 'uz'
-                        ? "To'lov xavfsiz. Obunani istalgan vaqt bekor qilish mumkin."
+                        ? "To'lov xavfsiz. Obunani istalgan vaqtda bekor qilish mumkin."
                         : "Оплата безопасна. Подписку можно отменить в любое время."}
                     </p>
                   </div>
@@ -214,14 +216,14 @@ export default function PricingPage() {
           {/* Feature comparison */}
           <div className="mt-16">
             <h2 className="mb-6 text-center font-display text-2xl font-bold text-ink">
-              {lang === 'uz' ? "Taqqoslash" : "Сравнение планов"}
+              {lang === 'uz' ? "Tariflarni taqqoslash" : "Сравнение планов"}
             </h2>
-            <div className="overflow-hidden rounded-card border border-line bg-white shadow-soft">
+            <div className="overflow-hidden rounded-card border border-line bg-surface shadow-soft">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-line bg-paper-dim">
                     <th className="px-6 py-4 text-left font-semibold text-ink/60">
-                      {lang === 'uz' ? "Xususiyat" : "Функция"}
+                      {lang === 'uz' ? "Imkoniyat" : "Функция"}
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-ink/60">Free</th>
                     <th className="px-6 py-4 text-center font-semibold text-signal-600">Premium</th>
@@ -231,7 +233,7 @@ export default function PricingPage() {
                   {[
                     { uz: "Kunlik testlar", ru: "Тесты в день", free: "3", premium: "∞" },
                     { uz: "Mavzular", ru: "Темы", free: "2", premium: "✅" },
-                    { uz: "Battles", ru: "Баттлы", free: "❌", premium: "✅" },
+                    { uz: "Bellashuvlar", ru: "Баттлы", free: "❌", premium: "✅" },
                     { uz: "Imtihon simulyatori", ru: "Симулятор экзамена", free: "❌", premium: "✅" },
                     { uz: "Video tushuntirishlar", ru: "Видеообъяснения", free: "❌", premium: "✅" },
                     { uz: "Batafsil statistika", ru: "Детальная статистика", free: "❌", premium: "✅" },

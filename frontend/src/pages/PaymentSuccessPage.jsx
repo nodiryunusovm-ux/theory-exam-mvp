@@ -17,14 +17,14 @@ export default function PaymentSuccessPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-paper-dim px-6 text-center">
       <Container className="max-w-md">
-        <div className="rounded-card border-2 border-route-400 bg-white p-10 shadow-lift">
+        <div className="rounded-card border-2 border-route-400 bg-surface p-10 shadow-lift">
           <p className="text-6xl">🎉</p>
           <h1 className="mt-4 font-display text-2xl font-extrabold text-ink">
             {lang === 'uz' ? "To'lov muvaffaqiyatli!" : "Оплата прошла успешно!"}
           </h1>
           <p className="mt-2 text-ink/60">
             {lang === 'uz'
-              ? "Premium obunangiz faollashtirildi. Barcha funksiyalar ochildi!"
+              ? "Premium obunangiz faollashtirildi. Barcha imkoniyatlar ochildi!"
               : "Ваша Premium подписка активирована. Все функции разблокированы!"}
           </p>
 
@@ -35,11 +35,11 @@ export default function PaymentSuccessPage() {
           </div>
 
           <Button as={Link} to="/dashboard" variant="primary" size="lg" className="w-full">
-            {lang === 'uz' ? "Boshqaruv paneliga o'tish" : "Перейти в панель"}
+            {lang === 'uz' ? "Kabinetga o'tish" : "Перейти в панель"}
           </Button>
 
           <p className="mt-4 text-xs text-ink/40">
-            {lang === 'uz' ? "5 soniyada avtomatik yo'naltiriladi..." : "Автоматический редирект через 5 секунд..."}
+            {lang === 'uz' ? "5 soniyadan so'ng avtomatik o'tasiz..." : "Автоматический редирект через 5 секунд..."}
           </p>
         </div>
       </Container>

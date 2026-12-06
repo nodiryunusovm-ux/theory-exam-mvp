@@ -64,7 +64,7 @@ export default function JoinBattlePage() {
               </Button>
             </div>
           ) : (
-            <div className="rounded-card border border-line bg-white p-8 text-center shadow-soft">
+            <div className="rounded-card border border-line bg-surface p-8 text-center shadow-soft">
               <p className="text-5xl">⚔️</p>
               <h1 className="mt-4 font-display text-2xl font-extrabold text-ink">
                 {t('battles.title')}

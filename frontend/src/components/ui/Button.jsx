@@ -1,10 +1,10 @@
 const VARIANTS = {
   primary:   'bg-primary-600 hover:bg-primary-700 active:bg-primary-900 text-white shadow-sm',
   secondary: 'bg-surface2 hover:bg-border text-theme border border-theme',
-  danger:    'bg-danger-600 hover:bg-danger-700 text-white shadow-sm',
+  danger:    'bg-danger-600 hover:bg-danger-700 dark:hover:bg-danger-600 dark:hover:brightness-90 text-white shadow-sm',
   outline:   'border-2 border-primary-600 text-primary-600 hover:bg-primary-600 hover:text-white',
   ghost:     'text-theme2 hover:bg-surface2 hover:text-theme',
-  success:   'bg-success-600 hover:bg-success-700 text-white shadow-sm',
+  success:   'bg-success-600 hover:bg-success-700 dark:hover:bg-success-600 dark:hover:brightness-90 text-white shadow-sm',
 };
 
 const SIZES = {

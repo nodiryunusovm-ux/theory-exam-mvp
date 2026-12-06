@@ -79,7 +79,7 @@ const ru = {
     loggingIn: "Вход...",
     creatingAccount: "Создание аккаунта...",
     alreadyHaveAccount: "Уже есть аккаунт?",
-    noAccount: "Новый пользователь RoadReady?",
+    noAccount: "Новый пользователь tezzPrava?",
     loginLink: "Войти",
     registerLink: "Создать бесплатный аккаунт",
     errors: {
@@ -135,7 +135,7 @@ const ru = {
     readyDesc: "Посмотрите урок выше, затем пройдите викторину.",
     readyDescNoVideo: "Проверьте свои знания по этой теме.",
     questions20: "20 вопросов",
-    earnXP: "Заработайте до XP",
+    earnXP: "До",
     noTimeLimit: "Без ограничения времени",
     passMark: "Проходной балл: 70%",
     questionsInBank: "вопросов в банке",

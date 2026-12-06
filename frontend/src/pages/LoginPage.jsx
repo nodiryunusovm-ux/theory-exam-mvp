@@ -14,7 +14,7 @@ export default function LoginPage() {
         <div className="relative max-w-xs px-10 text-center">
           <p className="text-5xl">🏆</p>
           <p className="mt-6 text-xl font-bold leading-snug text-white">
-            {lang === 'uz' ? "Seriyangizni davom ettiring!" : "Продолжите свою серию!"}
+            {lang === 'uz' ? "Kunlik seriyangizni davom ettiring!" : "Продолжите свою серию!"}
           </p>
           <p className="mt-3 text-sm text-primary-300">
             {lang === 'uz' ? "Natijalaringiz saqlanadi." : "Ваш прогресс сохранён."}
@@ -30,7 +30,7 @@ export default function LoginPage() {
               <path d="M12 3L20 9V21H15V15H9V21H4V9L12 3Z" fill="white"/>
             </svg>
           </div>
-          <span className="font-bold text-theme">RoadReady</span>
+          <span className="font-bold text-theme">tezzPrava</span>
         </Link>
 
         <div className="mx-auto w-full max-w-sm">

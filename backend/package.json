@@ -1,7 +1,7 @@
 {
-  "name": "theory-exam-backend",
+  "name": "tezzprava-backend",
   "version": "1.0.0",
-  "description": "Driving Theory Exam Prep Platform - API",
+  "description": "tezzPrava — driving theory exam prep platform API",
   "type": "module",
   "main": "src/server.js",
   "scripts": {

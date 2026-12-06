@@ -56,7 +56,7 @@ export default function RegisterForm() {
       {referralCode && (
         <div className="flex items-center gap-2 rounded-md border border-primary-300 bg-primary-500/10 px-4 py-2.5 text-sm text-primary-600">
           🎁 {lang === 'uz'
-            ? `Taklif kodi qo'llanildi: ${referralCode} — 3 kunlik Premium sovg'a!`
+            ? `Taklif kodi qo'llandi: ${referralCode} — 3 kunlik Premium sovg'a!`
             : `Реферальный код применён: ${referralCode} — 3 дня Premium в подарок!`}
         </div>
       )}

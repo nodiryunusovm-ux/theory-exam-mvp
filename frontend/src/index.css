@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* `dark:` utilities follow the app's theme switch (data-theme on <html>),
+   not the operating system setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
   ============================================================
   DESIGN SYSTEM v2 — "Road Pro"
@@ -16,7 +20,9 @@
   /* ---- Brand: Primary Blue ---- */
   --color-primary-50:  #EFF6FF;
   --color-primary-100: #DBEAFE;
+  --color-primary-200: #BFDBFE;
   --color-primary-300: #93C5FD;
+  --color-primary-400: #60A5FA;
   --color-primary-500: #3B82F6;
   --color-primary-600: #2563EB;
   --color-primary-700: #1D4ED8;
@@ -25,7 +31,9 @@
   /* ---- Danger Red ---- */
   --color-danger-50:  #FFF1F2;
   --color-danger-100: #FFE4E6;
+  --color-danger-200: #FECDD3;
   --color-danger-300: #FDA4AF;
+  --color-danger-400: #FB7185;
   --color-danger-500: #F43F5E;
   --color-danger-600: #E11D48;
   --color-danger-700: #BE123C;
@@ -33,13 +41,47 @@
   /* ---- Success Green ---- */
   --color-success-50:  #F0FDF4;
   --color-success-100: #DCFCE7;
+  --color-success-200: #BBF7D0;
+  --color-success-300: #86EFAC;
+  --color-success-400: #4ADE80;
   --color-success-500: #22C55E;
   --color-success-600: #16A34A;
   --color-success-700: #15803D;
 
-  /* ---- Warning ---- */
-  --color-warning-500: #F59E0B;
+  /* ---- Warning / Premium amber ---- */
+  --color-warning-50:  #FFFBEB;
   --color-warning-100: #FEF3C7;
+  --color-warning-200: #FDE68A;
+  --color-warning-300: #FCD34D;
+  --color-warning-400: #FBBF24;
+  --color-warning-500: #F59E0B;
+  --color-warning-600: #D97706;
+  --color-warning-700: #B45309;
+
+  /* ---- Older palette names still used by some pages ----
+     signal = amber (Premium, exam), route = green, stop = red */
+  --color-signal-50:  #FFFBEB;
+  --color-signal-100: #FEF3C7;
+  --color-signal-200: #FDE68A;
+  --color-signal-300: #FCD34D;
+  --color-signal-500: #F59E0B;
+  --color-signal-600: #D97706;
+  --color-signal-700: #B45309;
+  --color-route-50:  #F0FDF4;
+  --color-route-100: #DCFCE7;
+  --color-route-200: #BBF7D0;
+  --color-route-400: #4ADE80;
+  --color-route-500: #22C55E;
+  --color-route-600: #16A34A;
+  --color-route-700: #15803D;
+  --color-stop-50:  #FFF1F2;
+  --color-stop-100: #FFE4E6;
+  --color-stop-200: #FECDD3;
+  --color-stop-300: #FDA4AF;
+  --color-stop-400: #FB7185;
+  --color-stop-500: #F43F5E;
+  --color-stop-600: #E11D48;
+  --color-stop-700: #BE123C;
 
   /* ---- Radius ---- */
   --radius-sm:   0.5rem;
@@ -47,6 +89,19 @@
   --radius-lg:   1rem;
   --radius-xl:   1.25rem;
   --radius-pill: 999px;
+}
+
+/* Older design tokens (ink, paper, line, card…) used by the pricing, exam,
+   battle and payment pages, mapped onto the theme variables below so those
+   pages follow the light/dark switch. */
+@theme inline {
+  --color-ink:       var(--text);
+  --color-paper:     var(--surface2);
+  --color-paper-dim: var(--bg);
+  --color-line:      var(--border);
+  --radius-card:     var(--radius-lg);
+  --shadow-soft:     var(--card-shadow);
+  --shadow-lift:     var(--card-shadow-hover);
 }
 
 /* ============================================================
@@ -83,6 +138,42 @@
   --nav-bg:      rgba(15,23,42,0.95);
   --card-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.4);
   --card-shadow-hover: 0 4px 6px rgba(0,0,0,0.3), 0 20px 40px -12px rgba(0,0,0,0.5);
+
+  /* Light tints (badges, highlighted cards) would glare on dark surfaces:
+     use translucent versions of the base colour instead. */
+  --color-primary-50:  rgba(59,130,246,0.08);
+  --color-primary-100: rgba(59,130,246,0.16);
+  --color-primary-200: rgba(59,130,246,0.30);
+  --color-danger-50:   rgba(244,63,94,0.08);
+  --color-danger-100:  rgba(244,63,94,0.16);
+  --color-danger-200:  rgba(244,63,94,0.30);
+  --color-success-50:  rgba(34,197,94,0.08);
+  --color-success-100: rgba(34,197,94,0.16);
+  --color-success-200: rgba(34,197,94,0.30);
+  --color-warning-50:  rgba(245,158,11,0.08);
+  --color-warning-100: rgba(245,158,11,0.16);
+  --color-warning-200: rgba(245,158,11,0.30);
+  --color-signal-50:   rgba(245,158,11,0.08);
+  --color-signal-100:  rgba(245,158,11,0.16);
+  --color-signal-200:  rgba(245,158,11,0.30);
+  --color-route-50:    rgba(34,197,94,0.08);
+  --color-route-100:   rgba(34,197,94,0.16);
+  --color-route-200:   rgba(34,197,94,0.30);
+  --color-stop-50:     rgba(244,63,94,0.08);
+  --color-stop-100:    rgba(244,63,94,0.16);
+  --color-stop-200:    rgba(244,63,94,0.30);
+
+  /* Dark text shades used on those tints → lighter, readable shades.
+     (Only shades used for text; button backgrounds keep their colours.) */
+  --color-danger-700:  #FB7185;
+  --color-success-700: #4ADE80;
+  --color-warning-700: #FCD34D;
+  --color-signal-600:  #FBBF24;
+  --color-signal-700:  #FCD34D;
+  --color-route-600:   #4ADE80;
+  --color-route-700:   #4ADE80;
+  --color-stop-600:    #FB7185;
+  --color-stop-700:    #FB7185;
 }
 
 /* ============================================================

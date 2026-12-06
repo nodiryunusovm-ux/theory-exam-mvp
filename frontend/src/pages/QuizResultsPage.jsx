@@ -32,7 +32,7 @@ export default function QuizResultsPage() {
 
             <div className="mx-auto mt-6 flex max-w-xs justify-center gap-6 rounded-xl border border-theme bg-surface p-4">
               {[
-                { val: `+${xpEarned}`, label: lang === 'uz' ? 'XP ishlandi' : 'XP заработано', color: 'text-warning-500' },
+                { val: `+${xpEarned}`, label: lang === 'uz' ? 'XP to\'plandi' : 'XP заработано', color: 'text-warning-500' },
                 { val: newXp?.toLocaleString(), label: lang === 'uz' ? 'Jami XP' : 'Итого XP', color: 'text-primary-500' },
                 { val: `${newStreak}🔥`, label: lang === 'uz' ? 'Seriya' : 'Серия', color: 'text-danger-500' },
               ].map((s, i) => (

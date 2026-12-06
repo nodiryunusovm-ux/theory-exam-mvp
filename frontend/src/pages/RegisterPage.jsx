@@ -14,7 +14,7 @@ export default function RegisterPage() {
               <path d="M12 3L20 9V21H15V15H9V21H4V9L12 3Z" fill="white"/>
             </svg>
           </div>
-          <span className="font-bold text-theme">RoadReady</span>
+          <span className="font-bold text-theme">tezzPrava</span>
         </Link>
 
         <div className="mx-auto w-full max-w-sm">
@@ -39,7 +39,7 @@ export default function RegisterPage() {
           <div className="mt-8 flex justify-center gap-6 text-center">
             {[
               { v: '500+', l: 'Savollar' },
-              { v: '95%', l: "O'tish darajasi" },
+              { v: '95%', l: "O'tish ko'rsatkichi" },
               { v: '2', l: 'Til' },
             ].map((s, i) => (
               <div key={i}>

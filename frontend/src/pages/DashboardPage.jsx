@@ -10,8 +10,8 @@ import { useLang } from '../hooks/useLang';
 const ACTION_CARDS = (t, lang, isPremium) => [
   { to: '/topics', icon: '📚', label: lang === 'uz' ? 'Barcha testlar' : 'Все тесты', desc: lang === 'uz' ? 'Mavzu bo\'yicha mashq' : 'Практика по темам', color: 'border-primary-500 hover:bg-primary-50' },
   { to: '/battles', icon: '⚔️', label: lang === 'uz' ? 'Bellashuv' : 'Баттл', desc: lang === 'uz' ? 'Do\'stingizni chaqiring' : 'Вызовите друга', color: 'border-danger-500 hover:bg-danger-50', premium: true },
-  { to: isPremium ? '/exam' : '/pricing', icon: '🎯', label: lang === 'uz' ? 'Real imtihon' : 'Реальный экзамен', desc: lang === 'uz' ? '30 daqiqa, 20 savol' : '30 минут, 20 вопросов', color: 'border-success-600 hover:bg-success-50', premium: true },
-  { to: '/topics', icon: '❤️', label: lang === 'uz' ? 'Xatolarni tuzatish' : 'Работа над ошибками', desc: lang === 'uz' ? 'Qiyin savollarni qayta ishlash' : 'Повторить сложные вопросы', color: 'border-warning-500 hover:bg-warning-50' },
+  { to: isPremium ? '/exam' : '/pricing', icon: '🎯', label: lang === 'uz' ? 'Haqiqiy imtihon' : 'Реальный экзамен', desc: lang === 'uz' ? '30 daqiqa, 20 savol' : '30 минут, 20 вопросов', color: 'border-success-600 hover:bg-success-50', premium: true },
+  { to: '/topics', icon: '❤️', label: lang === 'uz' ? 'Xatolar ustida ishlash' : 'Работа над ошибками', desc: lang === 'uz' ? 'Qiyin savollarni takrorlash' : 'Повторить сложные вопросы', color: 'border-warning-500 hover:bg-warning-50' },
 ];
 
 export default function DashboardPage() {
@@ -177,7 +177,7 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-semibold text-warning-600">+{attempt.xpEarned} XP</span>
                       <Badge tone={attempt.score >= 70 ? 'success' : 'danger'}>
-                        {attempt.score >= 70 ? (lang === 'uz' ? "O'tdi" : "Сдан") : (lang === 'uz' ? "Muvaffaqiyatsiz" : "Не сдан")}
+                        {attempt.score >= 70 ? (lang === 'uz' ? "O'tdi" : "Сдан") : (lang === 'uz' ? "O'tmadi" : "Не сдан")}
                       </Badge>
                     </div>
                   </div>

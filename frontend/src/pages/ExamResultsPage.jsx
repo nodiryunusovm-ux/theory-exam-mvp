@@ -86,7 +86,7 @@ export default function ExamResultsPage() {
 
             {/* Certificate for passing */}
             {passed && (
-              <div className="mt-6 rounded-xl border-2 border-dashed border-route-400 bg-white p-5">
+              <div className="mt-6 rounded-xl border-2 border-dashed border-route-400 bg-surface p-5">
                 <p className="font-display text-lg font-bold text-route-700">
                   🏆 {lang === 'uz' ? "Muvaffaqiyatli topshirdingiz!" : "Успешно сдан!"}
                 </p>
@@ -160,7 +160,7 @@ function WrongCard({ question, number, lang }) {
   const explanation = question[`explanation_${lang}`] || question.explanation_uz || question.explanation || '';
 
   return (
-    <div className="rounded-card border border-stop-200 bg-white p-5 shadow-soft">
+    <div className="rounded-card border border-stop-200 bg-surface p-5 shadow-soft">
       <div className="flex items-start gap-3">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-stop-100 text-xs font-bold text-stop-700">
           {number}

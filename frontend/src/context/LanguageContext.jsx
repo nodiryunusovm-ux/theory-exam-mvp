@@ -4,11 +4,12 @@ import ru from '../i18n/ru';
 import { LanguageContext } from './LanguageContextDefinition';
 
 const TRANSLATIONS = { uz, ru };
-const STORAGE_KEY = 'roadready_lang';
+const STORAGE_KEY = 'tezzprava_lang';
+const LEGACY_KEY = 'roadready_lang'; // before the rename to tezzPrava
 
 export function LanguageProvider({ children }) {
   const [lang, setLangState] = useState(() => {
-    return localStorage.getItem(STORAGE_KEY) || 'uz'; // UZB default
+    return localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY) || 'uz'; // UZB default
   });
 
   const setLang = useCallback((newLang) => {
