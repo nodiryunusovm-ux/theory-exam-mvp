@@ -40,6 +40,11 @@ services:
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
+    # Own domain (the free Render workspace allows 2 custom domains in total;
+    # the API stays on its onrender.com address). DNS records: DEPLOY.md
+    domains:
+      - tezzprava.uz
+      - www.tezzprava.uz
     # Single-page app: every path is served by index.html
     routes:
       - type: rewrite
