@@ -8,6 +8,7 @@ import { shuffleOptions } from '../utils/shuffleOptions.js';
 import { gradeAnswers, buildReviewOptions } from '../utils/grading.js';
 import { isPremiumActive } from '../utils/subscription.js';
 import { completeReferralIfEligible } from './referral.service.js';
+import { getMistakeQuestionIds } from './progress.service.js';
 
 const XP_PER_CORRECT = 10;
 const XP_BONUS_COMPLETE = 50;
@@ -93,6 +94,41 @@ export const startTest = async (userId, topicId) => {
 
   const title = topic.title_uz || topic.title_ru || '';
   return { attemptId: attempt._id, questions: safeQuestions, topicTitle: title };
+};
+
+export const MISTAKES_TEST_SIZE = 20;
+
+/**
+ * A test made of questions the user answered wrong last time (any topic).
+ * Counts against the free daily limit like any other test.
+ */
+export const startMistakesTest = async (userId) => {
+  const user = await User.findById(userId);
+  const isPremium = isPremiumActive(user);
+
+  const ids = await getMistakeQuestionIds(user, MISTAKES_TEST_SIZE);
+  if (ids.length === 0) {
+    throw new ApiError(400, 'There are no mistakes to work on yet', [], 'NO_MISTAKES');
+  }
+
+  const questions = await Question.find({ _id: { $in: ids } });
+  for (let i = questions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [questions[i], questions[j]] = [questions[j], questions[i]];
+  }
+
+  if (!isPremium) await consumeFreeDailyTest(userId);
+
+  const { safeQuestions, shuffleMap } = buildSafeQuestions(questions);
+  const attempt = await TestAttempt.create({
+    user: userId,
+    mode: 'mistakes',
+    questions: questions.map((q) => q._id),
+    shuffleMap,
+    status: 'in_progress',
+  });
+
+  return { attemptId: attempt._id, questions: safeQuestions, topicTitle: '', mode: 'mistakes' };
 };
 
 export const submitTest = async (userId, attemptId, answers) => {
@@ -206,7 +242,7 @@ export const getTestHistory = async (userId, limit = 10) => {
   return TestAttempt.find({ user: userId, status: 'completed' })
     .populate('topic', 'title title_uz title_ru')
     .sort({ completedAt: -1 }).limit(limit)
-    .select('score correctCount xpEarned completedAt topic');
+    .select('score correctCount xpEarned completedAt topic mode');
 };
 
 export const getAttemptResult = async (attemptId, userId) => {

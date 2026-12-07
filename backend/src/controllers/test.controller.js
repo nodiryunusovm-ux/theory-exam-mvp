@@ -12,6 +12,13 @@ export const startTest = asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, data });
 });
 
+// @route  POST /api/tests/mistakes/start
+// @access Private
+export const startMistakesTest = asyncHandler(async (req, res) => {
+  const data = await testService.startMistakesTest(req.user._id);
+  res.status(201).json({ success: true, data });
+});
+
 // @route  POST /api/tests/:id/submit
 // @access Private
 export const submitTest = asyncHandler(async (req, res) => {

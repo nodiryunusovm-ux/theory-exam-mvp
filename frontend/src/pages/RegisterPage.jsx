@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
 import RegisterForm from '../features/auth/RegisterForm';
 import { useLang } from '../hooks/useLang';
+import { loadDemoResult } from '../features/demo/demoApi';
+import { fmt } from '../i18n/fmt';
 
 export default function RegisterPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const demoResult = loadDemoResult();
   return (
     <div className="flex min-h-screen bg-theme">
       {/* Left panel */}
@@ -20,6 +23,11 @@ export default function RegisterPage() {
         <div className="mx-auto w-full max-w-sm">
           <h1 className="text-2xl font-extrabold tracking-tight text-theme">{t('auth.registerTitle')}</h1>
           <p className="mt-2 text-sm text-theme2">{t('auth.registerSubtitle')}</p>
+          {demoResult && (
+            <div className="mt-5 rounded-xl border border-primary-300 bg-primary-500/5 p-4 text-sm font-medium text-theme">
+              🚦 {fmt(t('demo.registerBanner'), demoResult)}
+            </div>
+          )}
           <div className="mt-8">
             <RegisterForm />
           </div>
@@ -38,9 +46,8 @@ export default function RegisterPage() {
           </p>
           <div className="mt-8 flex justify-center gap-6 text-center">
             {[
-              { v: '500+', l: 'Savollar' },
-              { v: '95%', l: "O'tish ko'rsatkichi" },
-              { v: '2', l: 'Til' },
+              { v: '2', l: lang === 'uz' ? 'Til' : 'Языка' },
+              { v: lang === 'uz' ? 'Bepul' : 'Бесплатно', l: lang === 'uz' ? 'Boshlash' : 'Старт' },
             ].map((s, i) => (
               <div key={i}>
                 <p className="text-2xl font-extrabold text-white">{s.v}</p>

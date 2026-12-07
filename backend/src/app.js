@@ -14,6 +14,7 @@ import battleRoutes from './routes/battle.routes.js';
 import paymentRoutes from './routes/payment.routes.js';
 import examRoutes from './routes/exam.routes.js';
 import referralRoutes from './routes/referral.routes.js';
+import demoRoutes from './routes/demo.routes.js';
 import { notFound } from './middleware/notFound.middleware.js';
 import { errorHandler } from './middleware/error.middleware.js';
 import { apiLimiter } from './middleware/rateLimit.middleware.js';
@@ -65,6 +66,7 @@ app.use('/api/battles', battleRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/api/exam', examRoutes);
 app.use('/api/referral', referralRoutes);
+app.use('/api/demo', demoRoutes);
 
 // --- Error handling (must be last) ---
 app.use(notFound);

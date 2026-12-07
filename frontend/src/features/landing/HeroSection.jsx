@@ -1,8 +1,19 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../../hooks/useLang';
+import { getDemoInfoApi } from '../demo/demoApi';
+import { fmt } from '../../i18n/fmt';
 
 export default function HeroSection() {
   const { t, lang } = useLang();
+  // Real numbers from the API: whether the demo test can run and how many questions there are.
+  const [demo, setDemo] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    getDemoInfoApi().then((d) => { if (alive) setDemo(d); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
   return (
     <section className="relative overflow-hidden bg-theme2 py-20 sm:py-28">
       {/* Grid pattern */}
@@ -25,23 +36,39 @@ export default function HeroSection() {
           {t('landing.heroSubtitle')}
         </p>
 
-        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link to="/register"
-            className="w-full rounded-md bg-primary-600 px-8 py-3.5 text-base font-semibold text-white hover:bg-primary-700 transition-colors sm:w-auto">
-            {t('landing.startFree')} →
-          </Link>
-          <a href="#how-it-works"
-            className="w-full rounded-md border border-theme2 px-8 py-3.5 text-base font-semibold text-theme hover:bg-surface transition-colors sm:w-auto">
-            {t('landing.learnMore')}
-          </a>
-        </div>
+        {demo?.available ? (
+          <div className="mt-10 flex flex-col items-center gap-3">
+            <div className="flex w-full flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link to="/demo"
+                className="w-full rounded-md bg-primary-600 px-8 py-3.5 text-base font-semibold text-white shadow-sm hover:bg-primary-700 transition-colors sm:w-auto">
+                🚦 {fmt(t('demo.heroCta'), { n: demo.questionCount })} →
+              </Link>
+              <Link to="/register"
+                className="w-full rounded-md border border-theme2 px-8 py-3.5 text-base font-semibold text-theme hover:bg-surface transition-colors sm:w-auto">
+                {t('demo.registerFree')}
+              </Link>
+            </div>
+            <p className="text-sm text-theme3">{t('demo.heroHint')}</p>
+          </div>
+        ) : (
+          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link to="/register"
+              className="w-full rounded-md bg-primary-600 px-8 py-3.5 text-base font-semibold text-white hover:bg-primary-700 transition-colors sm:w-auto">
+              {t('landing.startFree')} →
+            </Link>
+            <a href="#how-it-works"
+              className="w-full rounded-md border border-theme2 px-8 py-3.5 text-base font-semibold text-theme hover:bg-surface transition-colors sm:w-auto">
+              {t('landing.learnMore')}
+            </a>
+          </div>
+        )}
 
-        {/* Stats */}
+        {/* Stats — only real numbers */}
         <div className="mt-14 flex flex-wrap justify-center gap-8">
           {[
-            { value: '500+', label: lang === 'uz' ? 'Savollar' : 'Вопросов' },
-            { value: '95%', label: lang === 'uz' ? 'Muvaffaqiyat' : 'Успешно сдают' },
+            ...(demo?.totalQuestions > 0 ? [{ value: demo.totalQuestions.toLocaleString(), label: lang === 'uz' ? 'Savollar' : 'Вопросов' }] : []),
             { value: '2', label: lang === 'uz' ? 'Til' : 'Языка' },
+            { value: lang === 'uz' ? 'Bepul' : 'Бесплатно', label: lang === 'uz' ? 'Boshlash' : 'Старт' },
           ].map((s, i) => (
             <div key={i} className="text-center">
               <p className="text-3xl font-extrabold text-primary-500">{s.value}</p>

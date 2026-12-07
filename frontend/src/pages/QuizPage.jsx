@@ -12,7 +12,9 @@ export default function QuizPage() {
   const navigate = useNavigate();
   const { lang } = useLang();
 
-  const { questions = [], topicTitle = '', topicId } = location.state || {};
+  const { questions = [], topicTitle = '', topicId, mode = 'topic' } = location.state || {};
+  // Where the close button and "try again" lead: the topic, or the dashboard for a mistakes test.
+  const backPath = mode === 'mistakes' || !topicId ? '/dashboard' : `/topics/${topicId}`;
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
@@ -24,7 +26,7 @@ export default function QuizPage() {
   const questionStartTime = useRef(Date.now());
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => { if (questions.length === 0) navigate('/topics'); }, [questions, navigate]);
+  useEffect(() => { if (questions.length === 0) navigate(mode === 'mistakes' ? '/dashboard' : '/topics'); }, [questions, navigate, mode]);
 
   const currentQuestion = questions[currentIndex];
   const progress = Math.round((currentIndex / questions.length) * 100);
@@ -59,10 +61,10 @@ export default function QuizPage() {
 
         // Short delay so user sees feedback before navigating
         setTimeout(() => {
-          navigate(`/quiz/${attemptId}/results`, { state: { result, topicId } });
+          navigate(`/quiz/${attemptId}/results`, { state: { result, topicId, mode } });
         }, lastWrong ? 2500 : 1200);
       } catch {
-        navigate('/topics');
+        navigate(backPath);
       } finally {
         setIsSubmitting(false);
       }
@@ -74,7 +76,7 @@ export default function QuizPage() {
     // so just show ✅/❌ and reveal at results.
     // correctIndex stays null — options stay "selected" coloured only.
     setIsCorrect(null); // unknown until submit — show neutral "answered" state
-  }, [selectedOption, isAnswered, currentQuestion, answers, isLastQuestion, attemptId, navigate, topicId]);
+  }, [selectedOption, isAnswered, currentQuestion, answers, isLastQuestion, attemptId, navigate, topicId, mode, backPath]);
 
   const handleNext = () => {
     setCurrentIndex((i) => i + 1);
@@ -124,7 +126,7 @@ export default function QuizPage() {
       {/* Header */}
       <header className="sticky top-0 z-50 nav-bg border-b border-theme">
         <div className="mx-auto flex max-w-2xl items-center gap-4 px-4 py-3">
-          <button onClick={() => navigate(`/topics/${topicId}`)} className="shrink-0 text-theme2 hover:text-theme transition-colors">
+          <button onClick={() => navigate(backPath)} className="shrink-0 text-theme2 hover:text-theme transition-colors">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
               <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
             </svg>

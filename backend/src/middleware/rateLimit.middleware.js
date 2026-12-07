@@ -50,3 +50,17 @@ export const apiLimiter = rateLimit({
     message: 'Too many requests. Please slow down.',
   },
 });
+/**
+ * Demo test for visitors without an account: one start plus one check per
+ * question, so this allows roughly ten demo runs per 15 minutes per IP.
+ */
+export const demoLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many requests. Please try again in a few minutes.',
+  },
+});

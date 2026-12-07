@@ -20,6 +20,7 @@ import PaymentSuccessPage from '../pages/PaymentSuccessPage';
 import ReferralPage from '../pages/ReferralPage';
 import AdminPage from '../pages/AdminPage';
 import NotFoundPage from '../pages/NotFoundPage';
+import DemoPage from '../pages/DemoPage';
 import ProtectedRoute from './ProtectedRoute';
 import AdminRoute from './AdminRoute';
 
@@ -33,6 +34,7 @@ export default function AppRoutes() {
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/pricing" element={<PricingPage />} />
+      <Route path="/demo" element={<DemoPage />} />
       <Route path="/payment/success" element={<PaymentSuccessPage />} />
 
       {/* Protected */}

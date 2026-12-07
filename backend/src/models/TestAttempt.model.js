@@ -33,10 +33,18 @@ const testAttemptSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    // 'topic' — a test on one topic; 'mistakes' — questions the user got
+    // wrong last time, from any topic (no single topic).
+    mode: {
+      type: String,
+      enum: ['topic', 'mistakes'],
+      default: 'topic',
+    },
     topic: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Topic',
-      required: true,
+      required: function requireTopic() { return this.mode !== 'mistakes'; },
+      default: null,
     },
     // The 20 questions selected for this attempt (random subset)
     questions: [
