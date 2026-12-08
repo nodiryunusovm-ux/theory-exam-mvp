@@ -64,3 +64,19 @@ export const demoLimiter = rateLimit({
     message: 'Too many requests. Please try again in a few minutes.',
   },
 });
+
+/**
+ * Finishing a Telegram login. Looser than authLimiter: there is no password
+ * to guess (Telegram vouches for the user), and many mobile users share one
+ * carrier IP.
+ */
+export const telegramLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many attempts. Please try again in a few minutes.',
+  },
+});

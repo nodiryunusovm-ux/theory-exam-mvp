@@ -1,3 +1,4 @@
+import * as telegramAuth from '../services/telegramAuth.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { registerUser, loginUser, forgotPassword, resetPassword } from '../services/auth.service.js';
 
@@ -77,4 +78,25 @@ export const resetPasswordHandler = asyncHandler(async (req, res) => {
     success: true,
     message: 'Your password has been reset. You can now log in with your new password.',
   });
+});
+// @route   GET /api/auth/telegram/config
+// @access  Public — whether the "Log in with Telegram" button should be shown.
+export const telegramConfig = (req, res) => {
+  res.status(200).json({ success: true, data: telegramAuth.getTelegramConfig() });
+};
+
+// @route   POST /api/auth/telegram/url
+// @access  Public — returns the Telegram authorization URL to send the browser to.
+export const telegramLoginUrl = asyncHandler(async (req, res) => {
+  const { binding, referralCode } = req.body || {};
+  const data = telegramAuth.getTelegramLoginUrl({ binding, referralCode, requestOrigin: req.get('origin') });
+  res.status(200).json({ success: true, data });
+});
+
+// @route   POST /api/auth/telegram/callback
+// @access  Public — finishes the login with the code Telegram returned.
+export const telegramCallback = asyncHandler(async (req, res) => {
+  const { code, state, binding } = req.body || {};
+  const { user, token, isNew } = await telegramAuth.completeTelegramLogin({ code, state, binding });
+  res.status(isNew ? 201 : 200).json({ success: true, data: { user, token, isNew } });
 });

@@ -31,3 +31,27 @@ export const resetPasswordApi = async ({ email, token, password, confirmPassword
   });
   return data.message;
 };
+
+// ── Log in with Telegram ────────────────────────────────────────────────
+
+/** Whether the server has Telegram login configured (cached for the page's lifetime). */
+let telegramConfigPromise = null;
+export const getTelegramConfigApi = () => {
+  telegramConfigPromise ||= axiosInstance.get('/auth/telegram/config')
+    .then(({ data }) => data.data)
+    .catch(() => { telegramConfigPromise = null; return { enabled: false }; });
+  return telegramConfigPromise;
+};
+
+export const getTelegramLoginUrlApi = async ({ binding, referralCode }) => {
+  const { data } = await axiosInstance.post('/auth/telegram/url', {
+    binding,
+    ...(referralCode && { referralCode }),
+  });
+  return data.data.url;
+};
+
+export const telegramCallbackApi = async ({ code, state, binding }) => {
+  const { data } = await axiosInstance.post('/auth/telegram/callback', { code, state, binding });
+  return data.data; // { user, token, isNew }
+};

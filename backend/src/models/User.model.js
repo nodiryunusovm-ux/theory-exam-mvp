@@ -10,19 +10,38 @@ const userSchema = new mongoose.Schema(
       minlength: [2, 'Name must be at least 2 characters'],
       maxlength: [60, 'Name must be at most 60 characters'],
     },
+    // Email and password are optional only for accounts created through
+    // Telegram. Sparse unique index: accounts without an email (field left
+    // out — never stored as null) don't collide with each other.
     email: {
       type: String,
-      required: [true, 'Email is required'],
+      required: [function requireEmail() { return !this.telegramId; }, 'Email is required'],
       unique: true,
+      sparse: true,
       lowercase: true,
       trim: true,
       match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email address'],
     },
     password: {
       type: String,
-      required: [true, 'Password is required'],
+      required: [function requirePassword() { return !this.telegramId; }, 'Password is required'],
       minlength: [8, 'Password must be at least 8 characters'],
       select: false, // never returned by default on queries
+    },
+    // "Log in with Telegram": the Telegram user id (string — ids can exceed
+    // what some clients handle as numbers), plus profile bits for display.
+    telegramId: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+    telegramUsername: {
+      type: String,
+      default: null,
+    },
+    avatarUrl: {
+      type: String,
+      default: null,
     },
     role: {
       type: String,
@@ -113,6 +132,8 @@ userSchema.pre('save', async function hashPassword(next) {
 
 // Instance method to compare a plaintext password against the stored hash.
 userSchema.methods.comparePassword = async function comparePassword(candidatePassword) {
+  // Telegram-only accounts have no password: never a match.
+  if (!this.password || typeof candidatePassword !== 'string') return false;
   return bcrypt.compare(candidatePassword, this.password);
 };
 

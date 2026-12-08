@@ -77,7 +77,30 @@
    - **tezzprava-api** → `CLIENT_URL` = `https://tezzprava.uz,https://www.tezzprava.uz,https://tezzprava.onrender.com`
    - **tezzprava** → `VITE_API_URL` = `https://api.tezzprava.uz/api` → **Manual Deploy**.
 
-## 5. Ограничения бесплатного тарифа
+## 5. Вход через Telegram
+
+Кнопка «Telegram orqali kirish» появляется на страницах входа и регистрации,
+как только в Render заданы две переменные. До этого её просто нет.
+
+1. В Telegram откройте **@BotFather** и создайте бота (`/newbot`), например
+   «tezzPrava» с именем `tezzprava_bot`. Имя и аватар бота пользователь увидит
+   при входе, так что лучше как у сайта.
+2. В мини-приложении @BotFather выберите бота → **Login Widget**. Там будут
+   **Client ID** (число) и **Client Secret**.
+3. Там же в **Allowed URLs** добавьте:
+   - `https://tezzprava.uz`
+   - `https://tezzprava.uz/auth/telegram`
+   - (для проверки на старом адресе) `https://tezzprava-wqbc.onrender.com` и
+     `https://tezzprava-wqbc.onrender.com/auth/telegram`
+4. Render → сервис **tezzprava-api-…** → **Environment** → добавьте
+   `TELEGRAM_CLIENT_ID` и `TELEGRAM_CLIENT_SECRET` → **Save, rebuild, and deploy**.
+   Секрет вводите только в Render, никуда больше его не пересылайте.
+
+Аккаунт, созданный через Telegram, не имеет почты и пароля — входить в него
+можно только через Telegram. Аккаунт с почтой и аккаунт через Telegram — это
+два разных аккаунта.
+
+## 6. Ограничения бесплатного тарифа
 
 - **API засыпает** после 15 минут без запросов; первое открытие после этого — около минуты.
 - **Загруженные файлы не сохраняются**: картинки и видео, загруженные в админке, пропадают
@@ -87,7 +110,7 @@
 - **Онлайн-оплата выключена**: без ключей Payme/Click на странице тарифов показывается
   «Onlayn to'lov tez orada ishga tushadi».
 
-## 6. Когда появятся договоры с Payme / Click
+## 7. Когда появятся договоры с Payme / Click
 
 1. **tezzprava-api** → Settings → **Instance Type** → **Starter** (API перестанет засыпать —
    иначе Payme и Click не дождутся ответа и платёж оборвётся).

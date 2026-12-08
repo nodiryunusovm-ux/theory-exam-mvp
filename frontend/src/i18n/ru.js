@@ -67,6 +67,16 @@ const ru = {
 
   // Auth
   auth: {
+    telegram: {
+      button: "Войти через Telegram",
+      or: "или",
+      opening: "Открываем Telegram...",
+      finishing: "Входим через Telegram...",
+      cancelled: "Вход отменён.",
+      expired: "Ссылка для входа устарела или была открыта в другом браузере. Попробуйте ещё раз.",
+      failed: "Не удалось войти через Telegram. Попробуйте ещё раз.",
+      backToLogin: "Вернуться ко входу",
+    },
     registerTitle: "Создайте бесплатный аккаунт",
     registerSubtitle: "Начните практику менее чем за минуту.",
     loginTitle: "С возвращением",

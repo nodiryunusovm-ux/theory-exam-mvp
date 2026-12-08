@@ -4,6 +4,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useLang } from '../../hooks/useLang';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
+import TelegramLoginButton from './TelegramLoginButton';
 
 export default function LoginForm() {
   const [form, setForm] = useState({ email: '', password: '' });
@@ -40,6 +41,7 @@ export default function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      <TelegramLoginButton returnTo={redirectTo} />
       {serverError && (
         <div className="rounded-md border border-danger-300 bg-danger-50 px-4 py-3 text-sm text-danger-700">{serverError}</div>
       )}

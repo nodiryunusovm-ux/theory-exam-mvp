@@ -4,6 +4,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useLang } from '../../hooks/useLang';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
+import TelegramLoginButton from './TelegramLoginButton';
 
 const initialForm = { name: '', email: '', password: '', confirmPassword: '' };
 
@@ -60,6 +61,7 @@ export default function RegisterForm() {
             : `Реферальный код применён: ${referralCode} — 3 дня Premium в подарок!`}
         </div>
       )}
+      <TelegramLoginButton returnTo="/dashboard" referralCode={referralCode || undefined} />
       {serverError && (
         <div className="rounded-md border border-danger-300 bg-danger-50 px-4 py-3 text-sm text-danger-700">{serverError}</div>
       )}

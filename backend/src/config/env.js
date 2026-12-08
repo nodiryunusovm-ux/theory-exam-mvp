@@ -79,6 +79,15 @@ export const env = {
     process.env.CLICK_SERVICE_ID && process.env.CLICK_MERCHANT_ID && process.env.CLICK_SECRET_KEY
   ),
 
+  // "Log in with Telegram" (OpenID Connect). From @BotFather → your bot →
+  // Login Widget: Client ID (the bot's numeric id) and Client Secret.
+  // The button appears on the site only when both are set.
+  telegramClientId: (process.env.TELEGRAM_CLIENT_ID || '').trim(),
+  telegramClientSecret: (process.env.TELEGRAM_CLIENT_SECRET || '').trim(),
+  telegramEnabled: Boolean(
+    (process.env.TELEGRAM_CLIENT_ID || '').trim() && (process.env.TELEGRAM_CLIENT_SECRET || '').trim()
+  ),
+
   // Email (SMTP) — works with Gmail App Password or Resend SMTP
   smtpHost: process.env.SMTP_HOST || '',
   smtpPort: parseInt(process.env.SMTP_PORT || '465'),

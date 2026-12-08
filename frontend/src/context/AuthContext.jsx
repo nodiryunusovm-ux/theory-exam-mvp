@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { registerApi, loginApi, getMeApi } from '../features/auth/authApi';
+import { registerApi, loginApi, getMeApi, telegramCallbackApi } from '../features/auth/authApi';
 import { AuthContext } from './AuthContextDefinition';
 
 /**
@@ -56,6 +56,15 @@ export function AuthProvider({ children }) {
     return loggedInUser;
   }, []);
 
+  // Finishes "Log in with Telegram" with the code Telegram sent back.
+  const telegramLogin = useCallback(async ({ code, state, binding }) => {
+    setAuthError(null);
+    const { user: tgUser, token, isNew } = await telegramCallbackApi({ code, state, binding });
+    localStorage.setItem('token', token);
+    setUser(tgUser);
+    return { user: tgUser, isNew };
+  }, []);
+
   const logout = useCallback(() => {
     localStorage.removeItem('token');
     setUser(null);
@@ -69,6 +78,7 @@ export function AuthProvider({ children }) {
     setAuthError,
     register,
     login,
+    telegramLogin,
     logout,
   };
 

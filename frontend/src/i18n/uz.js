@@ -67,6 +67,16 @@ const uz = {
 
   // Auth
   auth: {
+    telegram: {
+      button: "Telegram orqali kirish",
+      or: "yoki",
+      opening: "Telegram ochilmoqda...",
+      finishing: "Telegram orqali kirilmoqda...",
+      cancelled: "Kirish bekor qilindi.",
+      expired: "Kirish muddati tugadi yoki boshqa brauzerda boshlangan. Qaytadan urinib ko'ring.",
+      failed: "Telegram orqali kirib bo'lmadi. Qaytadan urinib ko'ring.",
+      backToLogin: "Kirish sahifasiga qaytish",
+    },
     registerTitle: "Bepul hisob yarating",
     registerSubtitle: "Bir daqiqada ro'yxatdan o'ting va mashqni boshlang.",
     loginTitle: "Xush kelibsiz",
