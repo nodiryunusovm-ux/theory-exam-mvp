@@ -100,3 +100,11 @@ export const telegramCallback = asyncHandler(async (req, res) => {
   const { user, token, isNew } = await telegramAuth.completeTelegramLogin({ code, codeVerifier, redirectUri, referralCode });
   res.status(isNew ? 201 : 200).json({ success: true, data: { user, token, isNew } });
 });
+
+// @route   POST /api/auth/telegram/webapp
+// @access  Public — signs in from inside the Telegram Mini App (launch data).
+export const telegramWebAppLogin = asyncHandler(async (req, res) => {
+  const { initData } = req.body || {};
+  const { user, token, isNew } = await telegramAuth.completeWebAppLogin({ initData });
+  res.status(isNew ? 201 : 200).json({ success: true, data: { user, token, isNew } });
+});

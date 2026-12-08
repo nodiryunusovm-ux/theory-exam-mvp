@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
-import { registerApi, loginApi, getMeApi, telegramCallbackApi } from '../features/auth/authApi';
+import { registerApi, loginApi, getMeApi, telegramCallbackApi, telegramWebAppLoginApi } from '../features/auth/authApi';
+import { getInitData, isMiniApp } from '../features/telegram/miniApp';
 import { AuthContext } from './AuthContextDefinition';
 
 /**
@@ -19,9 +20,21 @@ export function AuthProvider({ children }) {
   const [authError, setAuthError] = useState(null);
 
   useEffect(() => {
+    // Inside the Telegram Mini App: no login screen — Telegram vouches for the user.
+    const signInFromTelegram = async () => {
+      try {
+        const { user: tgUser, token } = await telegramWebAppLoginApi(getInitData());
+        localStorage.setItem('token', token);
+        setUser(tgUser);
+      } catch {
+        // Not confirmed (e.g. stale launch data): the normal login page still works.
+      }
+    };
+
     const restoreSession = async () => {
       const token = localStorage.getItem('token');
       if (!token) {
+        if (isMiniApp()) await signInFromTelegram();
         setIsLoading(false);
         return;
       }
@@ -32,6 +45,7 @@ export function AuthProvider({ children }) {
       } catch {
         // Token expired, invalid, or user deleted — clear it silently.
         localStorage.removeItem('token');
+        if (isMiniApp()) await signInFromTelegram();
       } finally {
         setIsLoading(false);
       }

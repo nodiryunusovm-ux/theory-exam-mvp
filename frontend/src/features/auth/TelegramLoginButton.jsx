@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getTelegramConfigApi, getTelegramLoginUrlApi } from './authApi';
 import { useLang } from '../../hooks/useLang';
+import { isMiniApp } from '../telegram/miniApp';
 
 // One pending Telegram login, kept in sessionStorage while the visitor is on
 // Telegram: { state, codeVerifier, redirectUri, returnTo, referralCode }.
@@ -45,7 +46,8 @@ export default function TelegramLoginButton({ returnTo = '/dashboard', referralC
     return () => { alive = false; };
   }, []);
 
-  if (!enabled) return null;
+  // Inside the Mini App the user is signed in automatically; the web login flow isn't needed there.
+  if (!enabled || isMiniApp()) return null;
 
   const handleClick = async () => {
     if (opening) return;

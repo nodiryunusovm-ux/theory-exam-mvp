@@ -2,7 +2,7 @@ import { Router } from 'express';
 import {
   register, login, getMe,
   forgotPasswordHandler, resetPasswordHandler,
-  telegramConfig, telegramLoginUrl, telegramCallback,
+  telegramConfig, telegramLoginUrl, telegramCallback, telegramWebAppLogin,
 } from '../controllers/auth.controller.js';
 import {
   registerValidator, loginValidator,
@@ -22,6 +22,7 @@ router.get('/me', protect, getMe);
 router.get('/telegram/config', telegramConfig);
 router.post('/telegram/url', telegramLoginUrl);
 router.post('/telegram/callback', telegramLoginLimiter, telegramCallback);
+router.post('/telegram/webapp', telegramLoginLimiter, telegramWebAppLogin);
 
 router.post('/forgot-password', passwordResetLimiter, forgotPasswordValidator, validateRequest, forgotPasswordHandler);
 router.post('/reset-password', passwordResetLimiter, resetPasswordValidator, validateRequest, resetPasswordHandler);

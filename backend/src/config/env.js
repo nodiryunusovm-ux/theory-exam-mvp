@@ -87,6 +87,10 @@ export const env = {
   telegramEnabled: Boolean(
     (process.env.TELEGRAM_CLIENT_ID || '').trim() && (process.env.TELEGRAM_CLIENT_SECRET || '').trim()
   ),
+  // Optional: the bot token. Mini App sign-in works without it (Telegram's
+  // signature is checked with the bot id); if set, older hash-only launch
+  // data is accepted too.
+  telegramBotToken: (process.env.TELEGRAM_BOT_TOKEN || '').trim(),
 
   // Email (SMTP) — works with Gmail App Password or Resend SMTP
   smtpHost: process.env.SMTP_HOST || '',

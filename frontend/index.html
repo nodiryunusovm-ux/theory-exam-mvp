@@ -7,6 +7,20 @@
     <meta name="description" content="tezzPrava — haydovchilik guvohnomasi nazariy imtihoniga tayyorgarlik: mavzular bo'yicha testlar, imtihon simulyatori va har bir xato uchun tushuntirishlar." />
     <title>tezzPrava — haydovchilik nazariy imtihoniga tayyorgarlik</title>
 
+    <!-- Opened inside the Telegram bot (Mini App): load Telegram's script before
+         the app, as Telegram asks. Ordinary visitors never load it. -->
+    <script>
+      (function () {
+        try {
+          var inTelegram = location.hash.indexOf('tgWebAppData') !== -1 || sessionStorage.getItem('tg_miniapp') === '1';
+          if (inTelegram) {
+            sessionStorage.setItem('tg_miniapp', '1');
+            document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');
+          }
+        } catch (e) { /* storage blocked: the site still works, without Telegram features */ }
+      })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

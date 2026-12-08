@@ -55,3 +55,9 @@ export const telegramCallbackApi = async ({ code, codeVerifier, redirectUri, ref
   });
   return data.data; // { user, token, isNew }
 };
+
+/** Mini App: sign in with the launch data Telegram signed. */
+export const telegramWebAppLoginApi = async (initData) => {
+  const { data } = await axiosInstance.post('/auth/telegram/webapp', { initData });
+  return data.data; // { user, token, isNew }
+};

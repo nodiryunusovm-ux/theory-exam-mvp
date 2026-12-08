@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import AppRoutes from './routes/AppRoutes';
+import MiniAppBridge from './features/telegram/MiniAppBridge';
 
 export default function App() {
   return (
@@ -10,6 +11,7 @@ export default function App() {
       <ThemeProvider>
         <LanguageProvider>
           <AuthProvider>
+            <MiniAppBridge />
             <AppRoutes />
           </AuthProvider>
         </LanguageProvider>

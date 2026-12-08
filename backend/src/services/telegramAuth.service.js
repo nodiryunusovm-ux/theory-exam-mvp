@@ -3,6 +3,7 @@ import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 import { generateToken } from '../utils/generateToken.js';
 import { verifyTelegramIdToken, InvalidIdTokenError } from '../utils/telegramIdToken.js';
+import { verifyInitData } from '../utils/telegramInitData.js';
 import { applyReferralCode } from './referral.service.js';
 
 /**
@@ -46,7 +47,8 @@ const siteOrigin = (requestOrigin) => {
 /** Return addresses we accept: <each site address>/auth/telegram. */
 export const allowedRedirectUris = () => env.clientUrls.map((u) => `${u}${TELEGRAM_CALLBACK_PATH}`);
 
-export const getTelegramConfig = () => ({ enabled: env.telegramEnabled });
+// enabled: the "Log in with Telegram" button; webApp: Mini App sign-in.
+export const getTelegramConfig = () => ({ enabled: env.telegramEnabled, webApp: Boolean(env.telegramClientId) });
 
 export const getTelegramLoginUrl = ({ state, codeChallenge, requestOrigin }) => {
   ensureEnabled();
@@ -136,14 +138,28 @@ export const completeTelegramLogin = async ({ code, codeVerifier, redirectUri, r
     throw new ApiError(502, 'Could not verify the Telegram login. Please try again.', [], 'TELEGRAM_AUTH_FAILED');
   }
 
-  const telegramId = String(claims.id ?? claims.sub ?? '');
+  return signInTelegramUser({
+    telegramId: String(claims.id ?? claims.sub ?? ''),
+    name: nameFromClaims(claims),
+    username: claims.preferred_username,
+    avatarUrl: claims.picture,
+    referralCode: ref,
+  });
+};
+
+/**
+ * Finds the account for a Telegram user, or creates it on the first login.
+ * Shared by "Log in with Telegram" on the site and the Mini App.
+ */
+export const signInTelegramUser = async ({ telegramId, name, username, avatarUrl, referralCode }) => {
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(telegramId)) {
     throw new ApiError(401, 'Telegram login failed. Please try again.', [], 'TELEGRAM_AUTH_FAILED');
   }
   const profile = {
-    telegramUsername: typeof claims.preferred_username === 'string' ? claims.preferred_username.slice(0, 64) : null,
-    avatarUrl: typeof claims.picture === 'string' && /^https:\/\//.test(claims.picture) ? claims.picture.slice(0, 500) : null,
+    telegramUsername: typeof username === 'string' && username ? username.slice(0, 64) : null,
+    avatarUrl: typeof avatarUrl === 'string' && /^https:\/\//.test(avatarUrl) ? avatarUrl.slice(0, 500) : null,
   };
+  const ref = typeof referralCode === 'string' && REFERRAL_RE.test(referralCode) ? referralCode : null;
 
   let user = await User.findOne({ telegramId });
   let isNew = false;
@@ -153,7 +169,7 @@ export const completeTelegramLogin = async ({ code, codeVerifier, redirectUri, r
   } else {
     // Email and password are left out on purpose (not null): sparse unique index.
     try {
-      user = await User.create({ name: nameFromClaims(claims), telegramId, ...profile });
+      user = await User.create({ name, telegramId, ...profile });
     } catch (err) {
       // Two logins of the same new user at once: the other one created it.
       if (err?.code !== 11000) throw err;
@@ -172,4 +188,28 @@ export const completeTelegramLogin = async ({ code, codeVerifier, redirectUri, r
   }
 
   return { user, token: generateToken(user._id), isNew };
+};
+
+/** Mini App: the user is whoever Telegram signed the launch data for. */
+export const completeWebAppLogin = async ({ initData }) => {
+  if (!env.telegramClientId) {
+    throw new ApiError(503, 'Telegram is not configured', [], 'TELEGRAM_DISABLED');
+  }
+  let data;
+  try {
+    data = verifyInitData(initData, { botId: env.telegramClientId, botToken: env.telegramBotToken });
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error(`Telegram Mini App launch data rejected: ${err.message}`);
+    throw new ApiError(401, 'Could not confirm your Telegram account. Please reopen the app.', [], 'TELEGRAM_AUTH_FAILED');
+  }
+  const { user: tg, startParam } = data;
+  return signInTelegramUser({
+    telegramId: String(tg.id),
+    name: nameFromClaims({ given_name: tg.first_name, family_name: tg.last_name, preferred_username: tg.username }),
+    username: tg.username,
+    avatarUrl: tg.photo_url,
+    // t.me/<bot>?startapp=<referral code> brings a friend's code along
+    referralCode: startParam,
+  });
 };
