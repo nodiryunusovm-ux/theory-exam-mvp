@@ -4,18 +4,31 @@ import Spinner from '../components/ui/Spinner';
 import Badge from '../components/ui/Badge';
 import { useLang } from '../hooks/useLang';
 import { getMyReferralCodeApi, getReferralStatsApi } from '../features/referral/referralApi';
+import { getTelegramConfigApi } from '../features/auth/authApi';
+import { openExternal } from '../features/telegram/miniApp';
 
 export default function ReferralPage() {
   const { lang } = useLang();
   const [stats, setStats] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [botUsername, setBotUsername] = useState(null);
 
   useEffect(() => {
     Promise.all([getMyReferralCodeApi(), getReferralStatsApi()])
       .then(([, s]) => setStats(s))
       .finally(() => setIsLoading(false));
+    getTelegramConfigApi().then((cfg) => setBotUsername(cfg?.botUsername || null));
   }, []);
+
+  // Invite through the bot: the friend presses Start and the code applies.
+  const botLink = botUsername && stats?.referralCode ? `https://t.me/${botUsername}?start=${stats.referralCode}` : '';
+  const handleTelegramShare = () => {
+    const text = lang === 'uz'
+      ? "tezzPrava — haydovchilik nazariy imtihoniga tayyorgarlik. Mening havolam orqali kiring va 3 kunlik Premium oling!"
+      : 'tezzPrava — подготовка к теории на права. Заходи по моей ссылке и получи 3 дня Premium!';
+    openExternal(`https://t.me/share/url?url=${encodeURIComponent(botLink)}&text=${encodeURIComponent(text)}`);
+  };
 
   const shareLink = stats?.referralCode
     ? `${window.location.origin}/register?ref=${stats.referralCode}`
@@ -104,6 +117,15 @@ export default function ReferralPage() {
                 {copied ? (lang === 'uz' ? 'Nusxalandi ✓' : 'Скопировано ✓') : (lang === 'uz' ? 'Nusxalash' : 'Копировать')}
               </button>
             </div>
+
+            {botLink && (
+              <button
+                onClick={handleTelegramShare}
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-md bg-[#2AABEE] py-2.5 text-sm font-semibold text-white hover:bg-[#229ED9] transition-colors"
+              >
+                ✈️ {lang === 'uz' ? "Telegram'da taklif qilish" : 'Пригласить в Telegram'}
+              </button>
+            )}
 
             <button
               onClick={handleShare}

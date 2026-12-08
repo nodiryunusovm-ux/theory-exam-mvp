@@ -43,6 +43,18 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    // The bot may write to this user (they pressed Start or allowed it in the
+    // Mini App). Off after /stop or when they block the bot.
+    telegramCanMessage: {
+      type: Boolean,
+      default: false,
+    },
+    // Language of the user's Telegram app ('uz' | 'ru'), for bot messages.
+    telegramLang: {
+      type: String,
+      enum: ['uz', 'ru', null],
+      default: null,
+    },
     role: {
       type: String,
       enum: ['user', 'admin'],

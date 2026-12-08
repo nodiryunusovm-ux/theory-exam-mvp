@@ -191,7 +191,7 @@ export const signInTelegramUser = async ({ telegramId, name, username, avatarUrl
 };
 
 /** Mini App: the user is whoever Telegram signed the launch data for. */
-export const completeWebAppLogin = async ({ initData }) => {
+export const completeWebAppLogin = async ({ initData, referralCode }) => {
   if (!env.telegramClientId) {
     throw new ApiError(503, 'Telegram is not configured', [], 'TELEGRAM_DISABLED');
   }
@@ -204,12 +204,19 @@ export const completeWebAppLogin = async ({ initData }) => {
     throw new ApiError(401, 'Could not confirm your Telegram account. Please reopen the app.', [], 'TELEGRAM_AUTH_FAILED');
   }
   const { user: tg, startParam } = data;
-  return signInTelegramUser({
+  const result = await signInTelegramUser({
     telegramId: String(tg.id),
     name: nameFromClaims({ given_name: tg.first_name, family_name: tg.last_name, preferred_username: tg.username }),
     username: tg.username,
     avatarUrl: tg.photo_url,
     // t.me/<bot>?startapp=<referral code> brings a friend's code along
-    referralCode: startParam,
+    referralCode: startParam || referralCode,
   });
+
+  // Language for bot messages; permission to write if the user allowed it.
+  const update = { telegramLang: String(tg.language_code || '').toLowerCase().startsWith('ru') ? 'ru' : 'uz' };
+  if (tg.allows_write_to_pm === true) update.telegramCanMessage = true;
+  await User.updateOne({ _id: result.user._id }, { $set: update });
+  result.user = (await User.findById(result.user._id)) || result.user;
+  return result;
 };

@@ -26,6 +26,33 @@ const readLaunchData = () => {
 
 const launchData = readLaunchData();
 
+// A friend's referral code in the launch URL (tezzprava.uz/tg?ref=CODE).
+const readLaunchReferral = () => {
+  try {
+    const ref = new URLSearchParams(window.location.search).get('ref');
+    if (ref && /^[A-Za-z0-9_-]{1,32}$/.test(ref)) sessionStorage.setItem('tg_ref', ref);
+    return sessionStorage.getItem('tg_ref') || '';
+  } catch {
+    return '';
+  }
+};
+const launchReferral = readLaunchReferral();
+export const getLaunchReferral = () => launchReferral;
+
+/**
+ * Opens a link from inside Telegram the way Telegram expects (t.me links in
+ * Telegram itself, others in the browser); a normal new tab elsewhere.
+ */
+export const openExternal = (url) => {
+  const webApp = getWebApp();
+  try {
+    if (webApp && /^https:\/\/t\.me\//.test(url) && webApp.openTelegramLink) return webApp.openTelegramLink(url);
+    if (webApp?.openLink) return webApp.openLink(url);
+  } catch { /* fall through */ }
+  window.open(url, '_blank', 'noopener,noreferrer');
+  return undefined;
+};
+
 /** Telegram's WebApp object, when the script is loaded. */
 export const getWebApp = () => (typeof window !== 'undefined' ? window.Telegram?.WebApp : undefined);
 

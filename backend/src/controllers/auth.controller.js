@@ -1,4 +1,5 @@
 import * as telegramAuth from '../services/telegramAuth.service.js';
+import { getBotUsername } from '../services/telegramBot.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { registerUser, loginUser, forgotPassword, resetPassword } from '../services/auth.service.js';
 
@@ -82,7 +83,8 @@ export const resetPasswordHandler = asyncHandler(async (req, res) => {
 // @route   GET /api/auth/telegram/config
 // @access  Public — whether the "Log in with Telegram" button should be shown.
 export const telegramConfig = (req, res) => {
-  res.status(200).json({ success: true, data: telegramAuth.getTelegramConfig() });
+  // botUsername: for t.me links (e.g. inviting friends through the bot).
+  res.status(200).json({ success: true, data: { ...telegramAuth.getTelegramConfig(), botUsername: getBotUsername() } });
 };
 
 // @route   POST /api/auth/telegram/url
@@ -104,7 +106,7 @@ export const telegramCallback = asyncHandler(async (req, res) => {
 // @route   POST /api/auth/telegram/webapp
 // @access  Public — signs in from inside the Telegram Mini App (launch data).
 export const telegramWebAppLogin = asyncHandler(async (req, res) => {
-  const { initData } = req.body || {};
-  const { user, token, isNew } = await telegramAuth.completeWebAppLogin({ initData });
+  const { initData, referralCode } = req.body || {};
+  const { user, token, isNew } = await telegramAuth.completeWebAppLogin({ initData, referralCode });
   res.status(isNew ? 201 : 200).json({ success: true, data: { user, token, isNew } });
 });

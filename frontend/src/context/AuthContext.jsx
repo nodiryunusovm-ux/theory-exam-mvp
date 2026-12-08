@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { registerApi, loginApi, getMeApi, telegramCallbackApi, telegramWebAppLoginApi } from '../features/auth/authApi';
-import { getInitData, isMiniApp } from '../features/telegram/miniApp';
+import { getInitData, getLaunchReferral, isMiniApp } from '../features/telegram/miniApp';
 import { AuthContext } from './AuthContextDefinition';
 
 /**
@@ -23,7 +23,7 @@ export function AuthProvider({ children }) {
     // Inside the Telegram Mini App: no login screen — Telegram vouches for the user.
     const signInFromTelegram = async () => {
       try {
-        const { user: tgUser, token } = await telegramWebAppLoginApi(getInitData());
+        const { user: tgUser, token } = await telegramWebAppLoginApi(getInitData(), getLaunchReferral());
         localStorage.setItem('token', token);
         setUser(tgUser);
       } catch {

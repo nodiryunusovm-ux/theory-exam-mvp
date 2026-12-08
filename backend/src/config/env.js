@@ -91,6 +91,17 @@ export const env = {
   // signature is checked with the bot id); if set, older hash-only launch
   // data is accepted too.
   telegramBotToken: (process.env.TELEGRAM_BOT_TOKEN || '').trim(),
+  // Public address of this API, for the bot's webhook. Render sets
+  // RENDER_EXTERNAL_URL itself; API_PUBLIC_URL overrides it elsewhere.
+  apiPublicUrl: (process.env.API_PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, ''),
+  // Daily streak reminder from the bot: hour in Tashkent time (0–23).
+  reminderHour: (() => {
+    const h = parseInt(process.env.REMINDER_HOUR ?? '', 10);
+    return Number.isInteger(h) && h >= 0 && h <= 23 ? h : 19;
+  })(),
+  // Optional: lets an outside scheduler trigger the daily jobs
+  // (POST /api/telegram/jobs/run with header X-Cron-Secret).
+  cronSecret: (process.env.CRON_SECRET || '').trim(),
 
   // Email (SMTP) — works with Gmail App Password or Resend SMTP
   smtpHost: process.env.SMTP_HOST || '',

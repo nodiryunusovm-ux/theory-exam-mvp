@@ -15,6 +15,7 @@ import paymentRoutes from './routes/payment.routes.js';
 import examRoutes from './routes/exam.routes.js';
 import referralRoutes from './routes/referral.routes.js';
 import demoRoutes from './routes/demo.routes.js';
+import telegramRoutes from './routes/telegram.routes.js';
 import { notFound } from './middleware/notFound.middleware.js';
 import { errorHandler } from './middleware/error.middleware.js';
 import { apiLimiter } from './middleware/rateLimit.middleware.js';
@@ -53,6 +54,9 @@ app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 app.get('/api/health', (req, res) => {
   res.status(200).json({ success: true, message: 'API is healthy' });
 });
+// --- Telegram bot webhook: before the general rate limit (Telegram may send many updates) ---
+app.use('/api/telegram', telegramRoutes);
+
 // --- General rate limiting for all API routes (auth routes have their own stricter limiter) ---
 app.use('/api', apiLimiter);
 
