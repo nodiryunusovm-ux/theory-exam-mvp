@@ -103,6 +103,18 @@ export const env = {
   // (POST /api/telegram/jobs/run with header X-Cron-Secret).
   cronSecret: (process.env.CRON_SECRET || '').trim(),
 
+  // Media storage — Cloudflare R2 (S3-compatible). When all are set, uploaded
+  // images and videos go to the bucket and are served from MEDIA_PUBLIC_URL;
+  // otherwise they stay on the server's disk (fine locally, lost on Render
+  // restarts).
+  r2AccountId: (process.env.R2_ACCOUNT_ID || '').trim(),
+  r2AccessKeyId: (process.env.R2_ACCESS_KEY_ID || '').trim(),
+  r2SecretAccessKey: (process.env.R2_SECRET_ACCESS_KEY || '').trim(),
+  r2Bucket: (process.env.R2_BUCKET || '').trim(),
+  // Override for EU-jurisdiction buckets (https://<account>.eu.r2.cloudflarestorage.com).
+  r2Endpoint: (process.env.R2_ENDPOINT || '').trim().replace(/\/+$/, ''),
+  mediaPublicUrl: (process.env.MEDIA_PUBLIC_URL || '').trim().replace(/\/+$/, ''),
+
   // Email (SMTP) — works with Gmail App Password or Resend SMTP
   smtpHost: process.env.SMTP_HOST || '',
   smtpPort: parseInt(process.env.SMTP_PORT || '465'),

@@ -1,8 +1,7 @@
-import fs from 'fs';
 import { Question } from '../models/Question.model.js';
 import { Topic } from '../models/Topic.model.js';
 import { ApiError } from '../utils/ApiError.js';
-import { uploadPathFromUrl } from '../config/multer.js';
+import { storeUpload, removeStored, discardUpload } from './mediaStorage.service.js';
 import { extractYoutubeId, buildEmbedUrl, buildThumbnailUrl } from '../utils/youtube.js';
 
 // ─── Count sync ─────────────────────────────────────────────────────────────
@@ -145,14 +144,8 @@ export const deleteQuestion = async (id) => {
   if (!question) throw new ApiError(404, 'Question not found');
 
   // Clean up uploaded files
-  if (question.image?.url && question.image.url.startsWith('/uploads/')) {
-    const p = uploadPathFromUrl(question.image.url);
-    if (p && fs.existsSync(p)) fs.unlinkSync(p);
-  }
-  if (question.video?.videoType === 'upload' && question.video?.url?.startsWith('/uploads/')) {
-    const p = uploadPathFromUrl(question.video.url);
-    if (p && fs.existsSync(p)) fs.unlinkSync(p);
-  }
+  if (question.image?.url) await removeStored(question.image.url);
+  if (question.video?.videoType === 'upload' && question.video?.url) await removeStored(question.video.url);
 
   const topicId = question.topic;
   await question.deleteOne();
@@ -164,24 +157,23 @@ export const deleteQuestion = async (id) => {
 export const attachQuestionImage = async (questionId, file, altData = {}) => {
   const question = await Question.findById(questionId);
   if (!question) {
-    if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
+    discardUpload(file);
     throw new ApiError(404, 'Question not found');
   }
 
-  // Delete old image if replacing
-  if (question.image?.url?.startsWith('/uploads/')) {
-    const oldPath = uploadPathFromUrl(question.image.url);
-    if (oldPath && fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
-  }
+  const stored = await storeUpload(file, 'questions/images');
+  const oldUrl = question.image?.url;
 
   question.image = {
-    url: `/uploads/questions/images/${file.filename}`,
-    publicId: file.filename,
+    url: stored.url,
+    publicId: stored.key,
     alt: altData.alt || '',
     alt_uz: altData.alt_uz || '',
     alt_ru: altData.alt_ru || '',
   };
   await question.save();
+  // Delete the replaced image only once the new one is saved.
+  if (oldUrl && oldUrl !== stored.url) await removeStored(oldUrl);
   return question;
 };
 
@@ -189,32 +181,26 @@ export const removeQuestionImage = async (questionId) => {
   const question = await Question.findById(questionId);
   if (!question) throw new ApiError(404, 'Question not found');
 
-  if (question.image?.url?.startsWith('/uploads/')) {
-    const p = uploadPathFromUrl(question.image.url);
-    if (p && fs.existsSync(p)) fs.unlinkSync(p);
-  }
-
+  const oldUrl = question.image?.url;
   question.image = { url: null, publicId: null, alt: '', alt_uz: '', alt_ru: '' };
   await question.save();
+  if (oldUrl) await removeStored(oldUrl);
   return question;
 };
 
 export const attachQuestionVideo = async (questionId, file, videoData = {}) => {
   const question = await Question.findById(questionId);
   if (!question) {
-    if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
+    discardUpload(file);
     throw new ApiError(404, 'Question not found');
   }
 
-  // Delete old uploaded video if replacing
-  if (question.video?.videoType === 'upload' && question.video?.url?.startsWith('/uploads/')) {
-    const oldPath = uploadPathFromUrl(question.video.url);
-    if (oldPath && fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
-  }
+  const stored = await storeUpload(file, 'questions/videos');
+  const oldUrl = question.video?.videoType === 'upload' ? question.video?.url : null;
 
   question.video = {
     videoType: 'upload',
-    url: `/uploads/questions/videos/${file.filename}`,
+    url: stored.url,
     youtubeId: null,
     thumbnail: null,
     title: videoData.title || '',
@@ -224,6 +210,7 @@ export const attachQuestionVideo = async (questionId, file, videoData = {}) => {
     duration: videoData.duration ? parseInt(videoData.duration) : null,
   };
   await question.save();
+  if (oldUrl && oldUrl !== stored.url) await removeStored(oldUrl);
   return question;
 };
 
@@ -234,11 +221,8 @@ export const attachYoutubeVideo = async (questionId, youtubeUrl, videoData = {})
   const youtubeId = extractYoutubeId(youtubeUrl);
   if (!youtubeId) throw new ApiError(400, 'Invalid YouTube URL');
 
-  // Delete local video file if replacing with YouTube
-  if (question.video?.videoType === 'upload' && question.video?.url?.startsWith('/uploads/')) {
-    const oldPath = uploadPathFromUrl(question.video.url);
-    if (oldPath && fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
-  }
+  // The uploaded video it replaces is deleted after saving.
+  const oldUrl = question.video?.videoType === 'upload' ? question.video?.url : null;
 
   question.video = {
     videoType: 'youtube',
@@ -252,6 +236,7 @@ export const attachYoutubeVideo = async (questionId, youtubeUrl, videoData = {})
     duration: videoData.duration ? parseInt(videoData.duration) : null,
   };
   await question.save();
+  if (oldUrl) await removeStored(oldUrl);
   return question;
 };
 
@@ -259,13 +244,10 @@ export const removeQuestionVideo = async (questionId) => {
   const question = await Question.findById(questionId);
   if (!question) throw new ApiError(404, 'Question not found');
 
-  if (question.video?.videoType === 'upload' && question.video?.url?.startsWith('/uploads/')) {
-    const p = uploadPathFromUrl(question.video.url);
-    if (p && fs.existsSync(p)) fs.unlinkSync(p);
-  }
-
+  const oldUrl = question.video?.videoType === 'upload' ? question.video?.url : null;
   question.video = { videoType: null, url: null, youtubeId: null, thumbnail: null };
   await question.save();
+  if (oldUrl) await removeStored(oldUrl);
   return question;
 };
 

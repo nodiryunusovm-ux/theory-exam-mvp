@@ -137,6 +137,33 @@
 `X-Cron-Secret: <значение>` (например, через cron-job.org). Повторные вызовы
 в тот же день ничего не делают.
 
+## Картинки и видео — Cloudflare R2
+
+Без этого загруженные через админку файлы лежат на диске сервера и **пропадают
+при каждом перезапуске Render**. С R2 они хранятся в Cloudflare, а отдаёт их
+Cloudflare (трафик к пользователям бесплатный, 10 ГБ хранения бесплатно).
+
+1. https://dash.cloudflare.com → зарегистрируйтесь → слева **R2 Object Storage**.
+   При первом входе Cloudflare может попросить привязать карту — это проверка,
+   бесплатный объём остаётся.
+2. **Create bucket** → имя `tezzprava-media` → создать.
+3. Бакет → **Settings** → **Public Development URL** → **Allow**. Скопируйте адрес
+   вида `https://pub-….r2.dev` — это `MEDIA_PUBLIC_URL`.
+4. R2 → **Manage API tokens** (API Tokens) → **Create API token** → права
+   **Object Read & Write**, только для бакета `tezzprava-media` → создать.
+   Покажут **Access Key ID** и **Secret Access Key** (секрет показывают один раз).
+   **Account ID** — на странице R2 справа.
+5. Render → **tezzprava-api-…** → **Environment** → добавьте
+   `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
+   `R2_BUCKET=tezzprava-media`, `MEDIA_PUBLIC_URL=https://pub-….r2.dev`
+   → **Save, rebuild, and deploy**.
+
+Адрес `r2.dev` Cloudflare даёт для разработки: у него ограничение по частоте
+запросов. Для подготовки контента его хватает; перед запуском видео переедут на
+Bunny, а для картинок можно подключить свой домен (например `media.tezzprava.uz`,
+нужен перенос DNS домена в Cloudflare) — тогда достаточно поменять
+`MEDIA_PUBLIC_URL`, старые ссылки продолжат работать.
+
 ## 6. Ограничения бесплатного тарифа
 
 - **API засыпает** после 15 минут без запросов; первое открытие после этого — около минуты.

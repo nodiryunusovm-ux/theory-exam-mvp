@@ -70,9 +70,10 @@ export const uploadQuestionImage = multer({
   limits: { fileSize: 10 * 1024 * 1024 },
 });
 
-/** Question video (max 500 MB) */
+/** Question video (max 100 MB — explanations are short clips; the file is
+ *  read into memory once to send it to storage). */
 export const uploadQuestionVideo = multer({
   storage: makeStorage('questions/videos'),
   fileFilter: videoFilter,
-  limits: { fileSize: 500 * 1024 * 1024 },
+  limits: { fileSize: 100 * 1024 * 1024 },
 });
