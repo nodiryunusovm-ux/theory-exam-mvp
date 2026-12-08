@@ -57,9 +57,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   // Finishes "Log in with Telegram" with the code Telegram sent back.
-  const telegramLogin = useCallback(async ({ code, state, binding }) => {
+  const telegramLogin = useCallback(async ({ code, codeVerifier, redirectUri, referralCode }) => {
     setAuthError(null);
-    const { user: tgUser, token, isNew } = await telegramCallbackApi({ code, state, binding });
+    const { user: tgUser, token, isNew } = await telegramCallbackApi({ code, codeVerifier, redirectUri, referralCode });
     localStorage.setItem('token', token);
     setUser(tgUser);
     return { user: tgUser, isNew };

@@ -43,15 +43,15 @@ export const getTelegramConfigApi = () => {
   return telegramConfigPromise;
 };
 
-export const getTelegramLoginUrlApi = async ({ binding, referralCode }) => {
-  const { data } = await axiosInstance.post('/auth/telegram/url', {
-    binding,
-    ...(referralCode && { referralCode }),
-  });
-  return data.data.url;
+export const getTelegramLoginUrlApi = async ({ state, codeChallenge }) => {
+  const { data } = await axiosInstance.post('/auth/telegram/url', { state, codeChallenge });
+  return data.data; // { url, redirectUri }
 };
 
-export const telegramCallbackApi = async ({ code, state, binding }) => {
-  const { data } = await axiosInstance.post('/auth/telegram/callback', { code, state, binding });
+export const telegramCallbackApi = async ({ code, codeVerifier, redirectUri, referralCode }) => {
+  const { data } = await axiosInstance.post('/auth/telegram/callback', {
+    code, codeVerifier, redirectUri,
+    ...(referralCode && { referralCode }),
+  });
   return data.data; // { user, token, isNew }
 };

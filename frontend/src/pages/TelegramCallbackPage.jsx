@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Spinner from '../components/ui/Spinner';
 import { useAuth } from '../hooks/useAuth';
 import { useLang } from '../hooks/useLang';
-import { TG_BINDING_KEY, TG_RETURN_KEY } from '../features/auth/TelegramLoginButton';
+import { TG_LOGIN_KEY } from '../features/auth/TelegramLoginButton';
 
 /** Where Telegram sends the visitor back: /auth/telegram?code=…&state=… */
 export default function TelegramCallbackPage() {
@@ -20,16 +20,18 @@ export default function TelegramCallbackPage() {
 
     const code = params.get('code');
     const state = params.get('state');
-    const binding = sessionStorage.getItem(TG_BINDING_KEY);
-    const returnTo = sessionStorage.getItem(TG_RETURN_KEY) || '/dashboard';
-    sessionStorage.removeItem(TG_BINDING_KEY);
-    sessionStorage.removeItem(TG_RETURN_KEY);
+    let pending = null;
+    try { pending = JSON.parse(sessionStorage.getItem(TG_LOGIN_KEY) || 'null'); } catch { /* ignore */ }
+    sessionStorage.removeItem(TG_LOGIN_KEY);
+    const returnTo = typeof pending?.returnTo === 'string' && pending.returnTo.startsWith('/') ? pending.returnTo : '/dashboard';
 
     if (params.get('error')) { setError(t('auth.telegram.cancelled')); return; }
-    if (!code || !state || !binding) { setError(t('auth.telegram.expired')); return; }
+    // The state must be the one this browser created: a login started
+    // somewhere else can't be finished here.
+    if (!code || !state || !pending?.codeVerifier || pending.state !== state) { setError(t('auth.telegram.expired')); return; }
 
-    telegramLogin({ code, state, binding })
-      .then(() => navigate(returnTo.startsWith('/') ? returnTo : '/dashboard', { replace: true }))
+    telegramLogin({ code, codeVerifier: pending.codeVerifier, redirectUri: pending.redirectUri, referralCode: pending.referralCode })
+      .then(() => navigate(returnTo, { replace: true }))
       .catch((e) => {
         setError(e.code === 'TELEGRAM_STATE_INVALID' ? t('auth.telegram.expired') : (e.message || t('auth.telegram.failed')));
       });

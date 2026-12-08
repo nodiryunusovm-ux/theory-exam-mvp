@@ -88,15 +88,15 @@ export const telegramConfig = (req, res) => {
 // @route   POST /api/auth/telegram/url
 // @access  Public — returns the Telegram authorization URL to send the browser to.
 export const telegramLoginUrl = asyncHandler(async (req, res) => {
-  const { binding, referralCode } = req.body || {};
-  const data = telegramAuth.getTelegramLoginUrl({ binding, referralCode, requestOrigin: req.get('origin') });
+  const { state, codeChallenge } = req.body || {};
+  const data = telegramAuth.getTelegramLoginUrl({ state, codeChallenge, requestOrigin: req.get('origin') });
   res.status(200).json({ success: true, data });
 });
 
 // @route   POST /api/auth/telegram/callback
 // @access  Public — finishes the login with the code Telegram returned.
 export const telegramCallback = asyncHandler(async (req, res) => {
-  const { code, state, binding } = req.body || {};
-  const { user, token, isNew } = await telegramAuth.completeTelegramLogin({ code, state, binding });
+  const { code, codeVerifier, redirectUri, referralCode } = req.body || {};
+  const { user, token, isNew } = await telegramAuth.completeTelegramLogin({ code, codeVerifier, redirectUri, referralCode });
   res.status(isNew ? 201 : 200).json({ success: true, data: { user, token, isNew } });
 });

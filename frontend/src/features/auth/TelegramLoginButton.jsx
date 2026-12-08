@@ -2,15 +2,22 @@ import { useEffect, useState } from 'react';
 import { getTelegramConfigApi, getTelegramLoginUrlApi } from './authApi';
 import { useLang } from '../../hooks/useLang';
 
-// Kept in sessionStorage between leaving for Telegram and coming back.
-export const TG_BINDING_KEY = 'tg_login_binding';
-export const TG_RETURN_KEY = 'tg_login_return';
+// One pending Telegram login, kept in sessionStorage while the visitor is on
+// Telegram: { state, codeVerifier, redirectUri, returnTo, referralCode }.
+export const TG_LOGIN_KEY = 'tg_login';
 
-const randomBinding = () => {
-  const bytes = new Uint8Array(32);
+const base64url = (bytes) =>
+  btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+const randomString = (byteCount) => {
+  const bytes = new Uint8Array(byteCount);
   crypto.getRandomValues(bytes);
-  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return base64url(bytes);
 };
+
+/** PKCE: the verifier stays here, Telegram gets only its SHA-256. */
+const pkceChallenge = async (verifier) =>
+  base64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
 
 function PlaneIcon() {
   // Generic paper-plane icon.
@@ -45,10 +52,11 @@ export default function TelegramLoginButton({ returnTo = '/dashboard', referralC
     setOpening(true);
     setError('');
     try {
-      const binding = randomBinding();
-      sessionStorage.setItem(TG_BINDING_KEY, binding);
-      sessionStorage.setItem(TG_RETURN_KEY, returnTo);
-      const url = await getTelegramLoginUrlApi({ binding, referralCode });
+      const state = randomString(16);
+      const codeVerifier = randomString(32);
+      const codeChallenge = await pkceChallenge(codeVerifier);
+      const { url, redirectUri } = await getTelegramLoginUrlApi({ state, codeChallenge });
+      sessionStorage.setItem(TG_LOGIN_KEY, JSON.stringify({ state, codeVerifier, redirectUri, returnTo, referralCode }));
       window.location.assign(url);
     } catch (e) {
       setError(e.message || t('auth.telegram.failed'));

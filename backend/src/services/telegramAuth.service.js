@@ -1,32 +1,32 @@
-import crypto from 'crypto';
 import { User } from '../models/User.model.js';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 import { generateToken } from '../utils/generateToken.js';
-import { seal, unseal } from '../utils/sealedToken.js';
 import { verifyTelegramIdToken, InvalidIdTokenError } from '../utils/telegramIdToken.js';
 import { applyReferralCode } from './referral.service.js';
 
 /**
  * "Log in with Telegram" — OpenID Connect Authorization Code flow with PKCE.
  *
- *  1. The site asks for a login URL, sending a random `binding` it keeps in
- *     sessionStorage. The PKCE verifier, the return address and a hash of
- *     the binding go into an encrypted `state` (nothing stored server-side).
+ *  1. The site makes a random `state` and a PKCE verifier, keeps both in
+ *     sessionStorage and asks us for the Telegram URL (sending the state and
+ *     the verifier's SHA-256 challenge). Telegram allows only a short state,
+ *     so nothing else travels in it.
  *  2. Telegram sends the visitor back to <site>/auth/telegram?code&state.
- *  3. The site posts code + state + binding here. The binding must match,
- *     so a login started in one browser can't be finished in another.
- *  4. We exchange the code for an id_token, verify it, and sign the user in
- *     (creating the account on first login).
+ *     The site checks the state matches the one it kept (so a login started
+ *     elsewhere can't be slipped in) and posts code + verifier here.
+ *  3. We exchange the code (with our client secret and the verifier) for an
+ *     id_token, verify it, and sign the user in, creating the account on the
+ *     first login. Without the verifier an intercepted code is useless.
  */
 
 export const TELEGRAM_AUTH_URL = 'https://oauth.telegram.org/auth';
 export const TELEGRAM_TOKEN_URL = 'https://oauth.telegram.org/token';
 export const TELEGRAM_CALLBACK_PATH = '/auth/telegram';
-const STATE_TTL_SECONDS = 10 * 60;
-
-const sha256 = (value) => crypto.createHash('sha256').update(value).digest();
-const sha256Hex = (value) => sha256(value).toString('hex');
+const STATE_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const CHALLENGE_RE = /^[A-Za-z0-9_-]{43}$/;
+const VERIFIER_RE = /^[A-Za-z0-9._~-]{43,128}$/;
+const REFERRAL_RE = /^[A-Za-z0-9_-]{1,32}$/;
 
 const ensureEnabled = () => {
   if (!env.telegramEnabled) {
@@ -34,7 +34,8 @@ const ensureEnabled = () => {
   }
 };
 
-const isValidBinding = (binding) => typeof binding === 'string' && /^[A-Za-z0-9_-]{32,128}$/.test(binding);
+const badRequest = () =>
+  new ApiError(400, 'This login link has expired or was opened in another browser. Please try again.', [], 'TELEGRAM_STATE_INVALID');
 
 /** The site origin to return to: the request's own, if it's one of ours. */
 const siteOrigin = (requestOrigin) => {
@@ -42,19 +43,18 @@ const siteOrigin = (requestOrigin) => {
   return env.clientUrls.includes(origin) ? origin : env.clientUrl;
 };
 
+/** Return addresses we accept: <each site address>/auth/telegram. */
+export const allowedRedirectUris = () => env.clientUrls.map((u) => `${u}${TELEGRAM_CALLBACK_PATH}`);
+
 export const getTelegramConfig = () => ({ enabled: env.telegramEnabled });
 
-export const getTelegramLoginUrl = ({ binding, requestOrigin, referralCode }) => {
+export const getTelegramLoginUrl = ({ state, codeChallenge, requestOrigin }) => {
   ensureEnabled();
-  if (!isValidBinding(binding)) throw new ApiError(400, 'Invalid login request');
+  if (!STATE_RE.test(String(state || '')) || !CHALLENGE_RE.test(String(codeChallenge || ''))) {
+    throw new ApiError(400, 'Invalid login request');
+  }
 
   const redirectUri = `${siteOrigin(requestOrigin)}${TELEGRAM_CALLBACK_PATH}`;
-  const codeVerifier = crypto.randomBytes(48).toString('base64url');
-  const codeChallenge = sha256(codeVerifier).toString('base64url');
-  const ref = typeof referralCode === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(referralCode) ? referralCode : undefined;
-
-  const state = seal({ v: codeVerifier, b: sha256Hex(binding), r: redirectUri, ...(ref && { ref }) }, STATE_TTL_SECONDS);
-
   const params = new URLSearchParams({
     client_id: env.telegramClientId,
     redirect_uri: redirectUri,
@@ -64,7 +64,7 @@ export const getTelegramLoginUrl = ({ binding, requestOrigin, referralCode }) =>
     code_challenge: codeChallenge,
     code_challenge_method: 'S256',
   });
-  return { url: `${TELEGRAM_AUTH_URL}?${params}` };
+  return { url: `${TELEGRAM_AUTH_URL}?${params}`, redirectUri };
 };
 
 const exchangeCode = async ({ code, redirectUri, codeVerifier }) => {
@@ -112,17 +112,17 @@ export const nameFromClaims = (claims) => {
   return 'Haydovchi';
 };
 
-export const completeTelegramLogin = async ({ code, state, binding }) => {
+export const completeTelegramLogin = async ({ code, codeVerifier, redirectUri, referralCode }) => {
   ensureEnabled();
-  const data = unseal(state);
-  if (!data?.v || !isValidBinding(binding) || data.b !== sha256Hex(binding)) {
-    throw new ApiError(400, 'This login link has expired or was opened in another browser. Please try again.', [], 'TELEGRAM_STATE_INVALID');
+  if (!VERIFIER_RE.test(String(codeVerifier || '')) || !allowedRedirectUris().includes(redirectUri)) {
+    throw badRequest();
   }
   if (typeof code !== 'string' || code.length === 0 || code.length > 2048) {
     throw new ApiError(400, 'Invalid login request');
   }
+  const ref = typeof referralCode === 'string' && REFERRAL_RE.test(referralCode) ? referralCode : null;
 
-  const idToken = await exchangeCode({ code, redirectUri: data.r, codeVerifier: data.v });
+  const idToken = await exchangeCode({ code, redirectUri, codeVerifier });
 
   let claims;
   try {
@@ -161,9 +161,9 @@ export const completeTelegramLogin = async ({ code, state, binding }) => {
       if (!user) throw err;
     }
     isNew = true;
-    if (data.ref) {
+    if (ref) {
       try {
-        await applyReferralCode(user._id, data.ref);
+        await applyReferralCode(user._id, ref);
         user = (await User.findById(user._id)) || user;
       } catch {
         // an unknown referral code never blocks sign-up
